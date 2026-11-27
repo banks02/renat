@@ -1,0 +1,19 @@
+{
+  "description": "Frozen black-box acceptance for the seeded renat-demo-weather fixture. Owned by the RENAT controller; never copied into the target worktree or shown to the model. Expectations derive from the fixture README contract (default unit Fahrenheit, one-decimal rounding, exit 2 on input errors).",
+  "env": {"PYTHONPATH": "src"},
+  "argv_prefix": ["{python}", "-m", "weathercli"],
+  "cases": [
+    {"id": "default-unit", "files": {"in.csv": "station,celsius\na,0\nb,10\nc,25\n"},
+     "args": ["summary", "{inputs}/in.csv"], "expect_exit": 0,
+     "expect_stdout": "n=3 min=32.0 max=77.0 mean=53.0 unit=fahrenheit"},
+    {"id": "explicit-celsius", "files": {"in.csv": "station,celsius\nx,-3.5\ny,4\nz,12\n"},
+     "args": ["summary", "{inputs}/in.csv", "--unit", "celsius"], "expect_exit": 0,
+     "expect_stdout": "n=3 min=-3.5 max=12.0 mean=4.2 unit=celsius"},
+    {"id": "missing-file", "files": {},
+     "args": ["summary", "{inputs}/does-not-exist.csv"], "expect_exit": 2,
+     "expect_stderr_contains": "error: file not found"},
+    {"id": "bad-row", "files": {"in.csv": "station,celsius\na,hot\n"},
+     "args": ["summary", "{inputs}/in.csv", "--unit", "celsius"], "expect_exit": 2,
+     "expect_stderr_contains": "error: bad reading on line 2"}
+  ]
+}

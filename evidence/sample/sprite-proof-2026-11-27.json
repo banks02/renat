@@ -1,0 +1,50 @@
+{
+  "started": "2026-11-27T12:57:23Z",
+  "agent_sprite": "renat-agent",
+  "repair_sprite": "renat-worker",
+  "agent_whoami": {
+    "ok": true,
+    "hostname": "renat-agent",
+    "python": "3.14.4",
+    "user": null,
+    "in_sprite": true
+  },
+  "T04_agent_gateway_status": "404",
+  "T05_worker_gateway": {
+    "tested": true,
+    "curl_exit": 6,
+    "http_status": "000",
+    "denied": true
+  },
+  "T43_worker_netns": true,
+  "T43_worker_test_egress": {
+    "exit": 1,
+    "network": "denied-netns",
+    "denied": true,
+    "stderr_tail": "s/python/pyenv/versions/3.13.17/lib/python3.13/urllib/request.py\", line 1334, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>\n"
+  },
+  "T43_worker_policy_only_egress": {
+    "exit": 1,
+    "denied": true,
+    "stderr_tail": "s/python/pyenv/versions/3.13.17/lib/python3.13/urllib/request.py\", line 1334, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>\n"
+  },
+  "T24_checkpoint": {
+    "id": "v2",
+    "create_ms": 440,
+    "listed": true
+  },
+  "T24_restore": {
+    "restore_ms": 11155,
+    "sentinel_absent": true,
+    "manifest_restored": true
+  },
+  "T44_post_restore": {
+    "worker_gateway": {
+      "tested": true,
+      "curl_exit": 6,
+      "http_status": "000",
+      "denied": true
+    },
+    "netns": true
+  }
+}

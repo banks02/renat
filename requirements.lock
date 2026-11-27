@@ -1,0 +1,7 @@
+# Runtime: standard library only (Python >=3.11). No third-party runtime deps.
+# Worker check profile "python-pytest" installs ONLY these pinned wheels from ./wheelhouse
+# with --no-index --require-hashes (see renat/profiles.py). Hashes computed with sha256sum.
+iniconfig==2.3.1 --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7
+packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+pluggy==1.7.0 --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+pytest==8.3.4 --hash=sha256:50e16d954148559c9a74109af1eaf0c945ba2d8f30f0a3d3335edde19788b6f6

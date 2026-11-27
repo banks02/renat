@@ -1,0 +1,17 @@
+{
+  "repo": "banks02/renat-demo-weather",
+  "source_url": "https://github.com/banks02/renat-demo-weather",
+  "commit_sha": "1172a8c553fda17806398aed82b22813e75e3ca0",
+  "connector": {"mode": "gateway"},
+  "editable_globs": ["src/*.py"],
+  "readable_globs": ["src/*.py", "tests/*.py", "README.md", "pyproject.toml"],
+  "check_profile": "python-pytest",
+  "oracle": "oracles/renat-demo-weather.json",
+  "model_provider": "ollama",
+  "model": "renat-coder-14b",
+  "allow_local_source": false,
+  "expires_at": "2026-11-30T08:00:00Z",
+  "approved_by": "banks02 (owner; re-confirm before each run)",
+  "seeded_fixture": true,
+  "notes": "Connector-mode manifest for the public fixture banks02/renat-demo-weather (same SHA as the local fixture). Requires the Sprites GitHub connector granted to renat-agent only. The 14B model runs on the build machine (HYBRID) unless RENAT_AGENT_SPRITE is set with a model that fits."
+}

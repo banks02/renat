@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+evidence/*
+!evidence/README.md
+!evidence/sample/
+renat-home/
+*.gguf
+.env
+RENAT_BUILD_SPEC.md

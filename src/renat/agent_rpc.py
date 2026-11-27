@@ -14,12 +14,18 @@ import sys
 def handle(req: dict) -> dict:
     op = req.get("op")
     if op == "github":
-        from .github_connector import ConnectorError, ConnectorRejected, GitHubConnector
-        gh = GitHubConnector(allowlist={a.lower() for a in req.get("allowlist", [])},
-                             mode=req.get("mode", "gateway"), base=req.get("base") or
-                             "https://api.sprites.dev/v1/gateway/github")
+        import os
+        from .github_connector import (GATEWAY_DEFAULT, ConnectorError, ConnectorRejected, GitHubConnector,
+                                       resolve_gateway_base)
+        mode = req.get("mode", "gateway")
+        gh = GitHubConnector(allowlist={a.lower() for a in req.get("allowlist", [])}, mode=mode,
+                             base=req.get("base") or GATEWAY_DEFAULT)
         out = {}
         try:
+            if mode == "gateway":
+                gh.base, out["connection"] = resolve_gateway_base(
+                    req.get("base") or os.environ.get("RENAT_GITHUB_GATEWAY"),
+                    req.get("connection_id") or os.environ.get("RENAT_GITHUB_CONNECTION"))
             for item in req["calls"]:
                 kind = item["kind"]
                 if kind == "repo":
@@ -32,6 +38,8 @@ def handle(req: dict) -> dict:
                     d = gh.commit(item["repo"], item["ref"])
                     out.setdefault("results", []).append({"kind": kind, "data": {
                         "sha": d.get("sha"), "date": ((d.get("commit") or {}).get("committer") or {}).get("date")}})
+                elif kind == "tree":
+                    out.setdefault("results", []).append({"kind": kind, "data": gh.tree(item["repo"], item["ref"])})
                 elif kind == "list":
                     repos = gh.list_user_repos()
                     out.setdefault("results", []).append({"kind": kind, "data": [

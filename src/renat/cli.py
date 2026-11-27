@@ -30,7 +30,11 @@ def _runtime(s: Settings):
 
 
 def _model(s: Settings, runtime):
-    from .agent_runtime import RuntimeModel
+    from .agent_runtime import LocalAgentRuntime, RuntimeModel
+    if os.environ.get("RENAT_MODEL_RUNTIME") == "local" and runtime.kind != "local":
+        # HYBRID: connector calls stay in the agent Sprite; only model inference runs on this machine.
+        runtime = LocalAgentRuntime()
+        runtime.label = "HYBRID: model inference on the operator/build machine (NOT inside a Sprite)"
     url = s.ollama_url if s.model_provider == "ollama" else s.openai_base_url
     return RuntimeModel(runtime, s.model_provider, s.model, url, s.budget.max_model_calls)
 
@@ -75,6 +79,14 @@ def cmd_discover(s, args):
     if not r.get("ok"):
         print(json.dumps({"error": r.get("error"), "log": r.get("log")}, indent=2))
         return 1
+    zero = [res["data"] for res in r["results"] if res["data"].get("size") == 0 and res["data"].get("default_branch")]
+    if zero:  # size 0 may be stale; confirm emptiness with a commit lookup on the default branch
+        r2 = rt.call({"op": "github", "mode": args.mode, "allowlist": args.allow,
+                      "calls": [{"kind": "commit", "repo": d["full_name"], "ref": d["default_branch"]} for d in zero]})
+        r.setdefault("log", []).extend(r2.get("log", []))
+        for d, c in zip(zero, r2.get("results", []) if r2.get("ok") else []):
+            d["_has_commit"] = bool((c.get("data") or {}).get("sha"))
+            d["default_branch_head"] = (c.get("data") or {}).get("sha")
     rows = []
     for res in r["results"]:
         repo = res["data"]
@@ -82,6 +94,7 @@ def cmd_discover(s, args):
         sc = score(repo, interest={x.lower() for x in (args.interest or [])})
         rows.append({**sc, "excluded": ex, "archived": repo.get("archived"), "language": repo.get("language"),
                      "default_branch": repo.get("default_branch"), "pushed_at": repo.get("pushed_at"),
+                     "default_branch_head": repo.get("default_branch_head"), "github_size_kb": repo.get("size"),
                      "license": repo.get("license")})
     rows.sort(key=lambda x: (x["excluded"] is not None, -x["total"]))
     print(json.dumps({"mode": args.mode, "connector_evidence": args.mode == "gateway", "candidates": rows,
@@ -173,6 +186,8 @@ def main(argv=None):
     sp = sub.add_parser("sprite-proof", help="live Sprite gates: T04/T05/T24/T43 (needs sprite login)")
     sp.add_argument("--gateway-url", default="https://api.sprites.dev/v1/gateway/github/user")
     sp.add_argument("--egress-url", default="https://example.com/")
+    sp.add_argument("--repo", default=os.environ.get("RENAT_PROOF_REPO", "banks02/renat-demo-weather"),
+                    help="approved public repo for the T04 connector GET")
     args = p.parse_args(argv)
     s = Settings()
     return {"doctor": cmd_doctor, "discover": cmd_discover, "run": cmd_run, "status": cmd_status,

@@ -1,0 +1,50 @@
+{
+  "mode": "gateway",
+  "connector_evidence": true,
+  "candidates": [
+    {
+      "full_name": "banks02/renat-demo-weather",
+      "id": 1474489974,
+      "total": 35,
+      "components": {
+        "inactivity": 0,
+        "stack_and_tests": 15,
+        "small_size": 20,
+        "documentation": 0,
+        "owner_interest": 0
+      },
+      "unknown": [
+        "test evidence",
+        "README"
+      ],
+      "days_since_push": 0,
+      "note": "Recommendation only; inactivity is not evidence of failure.",
+      "excluded": null,
+      "archived": false,
+      "language": "Python",
+      "default_branch": "main",
+      "pushed_at": "2026-11-27T13:48:01Z",
+      "default_branch_head": "1172a8c553fda17806398aed82b22813e75e3ca0",
+      "github_size_kb": 0,
+      "license": "MIT"
+    }
+  ],
+  "requests": [
+    {
+      "category": "repo-metadata",
+      "route": "/repos/{owner}/{repo}",
+      "mode": "gateway",
+      "ts": "2026-11-27T14:01:25Z",
+      "status": 200,
+      "ms": 983
+    },
+    {
+      "category": "commit",
+      "route": "/repos/{owner}/{repo}/commits/main",
+      "mode": "gateway",
+      "ts": "2026-11-27T14:01:27Z",
+      "status": 200,
+      "ms": 708
+    }
+  ]
+}

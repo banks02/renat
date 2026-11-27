@@ -21,7 +21,9 @@ def exclusion_reason(repo: dict, include_archived: bool = False) -> str | None:
         return "template"
     if repo.get("archived") and not include_archived:
         return "archived (opt in to include)"
-    if repo.get("size") == 0:
+    # GitHub's `size` lags behind fresh pushes, so 0 alone is not proof of emptiness:
+    # only exclude when the caller also confirmed the default branch has no commit.
+    if repo.get("size") == 0 and repo.get("_has_commit") is False:
         return "empty"
     if (repo.get("size") or 0) > 50_000:
         return "too large for P0 (>50 MB estimate)"

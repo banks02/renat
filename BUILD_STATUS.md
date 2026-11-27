@@ -227,3 +227,60 @@ Cost policy from the user: smallest config, no paid add-ons, no Fly apps/Postgre
 - Personal data: the owner's email, the Sprites org slug and expired one-time login URLs were in BUILD_STATUS.md and the hybrid report. They are redacted in the files. The public repo gets a **fresh single-commit history** (orphan branch `public`), so the older local commits containing them are not published. RENAT_BUILD_SPEC.md stays git-ignored (not approved for publishing).
 - README, docs/security.md and docs/demo.md were updated to match the evidence. The approvals template is filled with OWNER=banks02. Tests: 64 passed.
 - 14:55 Published the fixture: https://github.com/banks02/renat-demo-weather (main = `1172a8c553fda17806398aed82b22813e75e3ca0`, same SHA as the local fixture, 1 commit). RENAT code: https://github.com/banks02/renat (single-commit public history).
+- 14:58 Pushed (once each), both verified public (`gh api`: private=false, HTTP 200, README renders, RENAT_BUILD_SPEC.md absent):
+  - https://github.com/banks02/renat → main `1f3e74c4a16e1a1e0e4ce38a6b586a7e64ff9986` (from local orphan branch `public`; local `main` keeps the full private history, not pushed)
+  - https://github.com/banks02/renat-demo-weather → main `1172a8c553fda17806398aed82b22813e75e3ca0`
+  - Excluded from the public repo: RENAT_BUILD_SPEC.md, .venv, renat-home (runs, DB, worktrees), GGUF models, .env, the old local history (owner email and expired login URLs). Kept: wheelhouse (4 small pure-Python pinned wheels needed for offline hash-checked installs).
+  - `gh auth setup-git` was run on the box so git can push with the gh login.
+  - Not done yet: this status entry (local commit only; it would need one more push).
+
+## Session 4: GitHub connector live (2026-11-27, WAT)
+- 14:55 The user added the Sprites GitHub connector (account banks02, access policy Name Prefix = `renat-agent`, Allow all sprites OFF).
+- First `sprite-proof` after that: T04 still **HTTP 404**. Cause (RENAT bug): the gateway URL must include the connection id
+  (`https://api.sprites.dev/v1/gateway/github/<connection_id>/...`, per https://docs.fly.io/sprites/concepts/connectors), but RENAT used `.../gateway/github/user`.
+- Fix: `resolve_gateway_base()` discovers the id from inside the agent Sprite through `GET /v1/gateway/list`. That endpoint uses Sprite identity, so no token is involved.
+  It needs exactly one GitHub connection (or `RENAT_GITHUB_CONNECTION`) and checks that the base URL is exactly `api.sprites.dev/v1/gateway/github/<id>`.
+  Live list from renat-agent: one GitHub connection, id `nALw89lXOsUndUi49Ri9tQ`, account banks02, scopes `read:org,repo`, policy `{name_prefix: renat-agent}`.
+  From renat-worker the list call fails (curl exit 6, DNS refused).
+- Also new: (a) a connector git tree at the approved SHA is compared with the public clone's `git ls-tree -r -t` (a mismatch → NEEDS_OWNER_INPUT);
+  (b) `RENAT_MODEL_RUNTIME=local` gives an explicit HYBRID split: connector calls stay in renat-agent, model inference runs on the build box, and the report labels it;
+  (c) discovery no longer treats GitHub `size: 0` (it lags after a fresh push) as "empty" unless a commit lookup on the default branch finds none.
+  New unit tests `tests/unit/test_gateway_resolve.py`; suite **72 passed**.
+- **`renat sprite-proof` (live, 14:00 UTC = 15:00 WAT)** → `evidence/sample/sprite-proof-2026-11-27-connector.json`:
+  | Gate | Result |
+  |---|---|
+  | T04 connector GET from renat-agent | **PASS**: `GET /repos/banks02/renat-demo-weather` → 200 via connector `nALw89lX…`; RENAT's own GET-only guard rejected a DELETE probe before sending |
+  | T05 worker → exact connector URL | PASS (denied): curl exit 6, HTTP 000 |
+  | T05 worker → gateway list | PASS (denied): curl exit 6, HTTP 000 |
+  | T43 worker egress (netns / policy only) | PASS (denied) / PASS (denied) |
+  | T24 checkpoint + restore | PASS: `v17` in 822 ms, restore 5,292 ms, sentinel absent, manifest restored |
+  | T44 after restore | PASS: worker still denied, netns ok |
+  Honest scope: the worker is stopped by its deny-all *network policy* before the connector's access policy is ever consulted. The second layer
+  (name prefix `renat-agent` does not match `renat-worker`) is configured, but it was not tested separately, because that would need opening the worker's egress.
+  Note: a prefix also matches any future Sprite whose name *starts with* `renat-agent` (e.g. `renat-agent-2`). The OAuth scope `repo` also allows writes;
+  RENAT itself only sends GETs, and an `allowed_endpoints` rule in the dashboard could enforce that on the gateway side too.
+- **`renat discover --allow banks02/renat-demo-weather` (live, via connector)** → `evidence/sample/discover-2026-11-27-connector.json`:
+  `connector_evidence: true`; `/repos/{owner}/{repo}` 200, `/commits/main` 200; default-branch head `1172a8c5…` (= the approved SHA); score 35; not excluded.
+  The first attempt wrongly excluded it as "empty" (GitHub size 0 right after the push); fixed as described above.
+- Recovery run 4 (HYBRID + connector, `approvals/demo-weather-sprite.TEMPLATE.json`) started ~15:03 WAT. The connector phase passed (repo id, commit verified,
+  mutation probe rejected), public clone tree == connector tree (14 entries), baseline ×2 on renat-worker (exit 2, oracle 0/4), checkpoint `v19`.
+- **Recovery run 4: REVIVED** (run `87bdf406-ff1e-469a-b6a0-0cf65a8312dc`, 348.8 s; evidence `evidence/sample/sprite-connector-hybrid-run4/`).
+  This is the first end-to-end run through the **GitHub connector**. Setup: HYBRID, labelled in the report:
+  - `agent_runtime: SPRITE AGENT renat-agent`: connector calls;
+  - `model_runtime: HYBRID: model inference on the operator/build machine (NOT inside a Sprite)`: 14B;
+  - executor `SPRITE WORKER renat-worker`: all repo code, tests, oracle and rollback.
+  Steps:
+  - Connector (from renat-agent, connection `nALw89lX…`): `/repos/{o}/{r}` 200, `/commits/1172a8c5…` 200 ×2, `/git/trees` 200. Repo id 1474489974.
+    The DELETE probe was rejected by RENAT's GET-only guard. Public HTTPS clone tree == connector tree (14 entries).
+  - Baseline ×2 on the worker: exit 2, oracle 0/4. Real checkpoint `v19` (619 ms).
+  - Attempt 1: import fix → 5/7, oracle 3/4, kept as the base. Real `sprite restore` rollback 6,040 ms, verified.
+  - Attempt 2: patch `8b6ff00a…c97c3ef` → 7/7, oracle 4/4.
+  - Clean verify on the worker: `git apply --check` ok, manifest ok, network denied-netns, **7/7 passed, 0 skipped, oracle 4/4**.
+  - Upstream unchanged: `git ls-remote` refs sha256 identical before and after. `gh api repos/banks02/renat-demo-weather/commits/main` is still `1172a8c5…`.
+    RENAT never pushed to or modified the fixture repo.
+  - 2 model calls (154 s, 141 s) on the build-box CPU. The final patch is byte-identical to runs 9, 10 and the hybrid run 3.
+- 15:15 WAT Pre-push scan of all 81 files to publish:
+  - exact token values (SPRITES_TOKEN, gh, fly) → absent;
+  - token patterns → only false positives (pattern text in `evidence.py` and in this log);
+  - the owner org slug in run-4 evidence → redacted; RENAT_BUILD_SPEC.md still git-ignored.
+  Fixture repo not modified (`main` still `1172a8c5`). Sprites left idle (warm).

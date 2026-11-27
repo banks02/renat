@@ -1,0 +1,71 @@
+{
+  "started": "2026-11-27T14:00:42Z",
+  "agent_sprite": "renat-agent",
+  "repair_sprite": "renat-worker",
+  "agent_whoami": {
+    "ok": true,
+    "hostname": "renat-agent",
+    "python": "3.14.4",
+    "user": null,
+    "in_sprite": true
+  },
+  "T04_agent_connector": {
+    "ok": true,
+    "error": null,
+    "connection_id": "nALw89lXOsUndUi49Ri9tQ",
+    "account": "banks02",
+    "scopes": "read:org,repo",
+    "access_policy": {
+      "name_prefix": "renat-agent"
+    },
+    "repo": "banks02/renat-demo-weather",
+    "statuses": [
+      200
+    ],
+    "app_rejects_mutation": true
+  },
+  "T05_worker_gateway": {
+    "tested": true,
+    "curl_exit": 6,
+    "http_status": "000",
+    "denied": true,
+    "url_kind": "exact connector URL"
+  },
+  "T05_worker_gateway_list": {
+    "tested": true,
+    "curl_exit": 6,
+    "http_status": "000",
+    "denied": true
+  },
+  "T43_worker_netns": true,
+  "T43_worker_test_egress": {
+    "exit": 1,
+    "network": "denied-netns",
+    "denied": true,
+    "stderr_tail": "s/python/pyenv/versions/3.13.17/lib/python3.13/urllib/request.py\", line 1334, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>\n"
+  },
+  "T43_worker_policy_only_egress": {
+    "exit": 1,
+    "denied": true,
+    "stderr_tail": "s/python/pyenv/versions/3.13.17/lib/python3.13/urllib/request.py\", line 1334, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>\n"
+  },
+  "T24_checkpoint": {
+    "id": "v17",
+    "create_ms": 822,
+    "listed": true
+  },
+  "T24_restore": {
+    "restore_ms": 5292,
+    "sentinel_absent": true,
+    "manifest_restored": true
+  },
+  "T44_post_restore": {
+    "worker_gateway": {
+      "tested": true,
+      "curl_exit": 6,
+      "http_status": "000",
+      "denied": true
+    },
+    "netns": true
+  }
+}

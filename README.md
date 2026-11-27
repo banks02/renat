@@ -11,13 +11,14 @@ credential-free repair Sprite.
 > **Honest status (2026-11-27; full log in [BUILD_STATUS.md](BUILD_STATUS.md)):**
 > - **Proven on real Sprites:** the worker Sprite has deny-all egress (Sprite network policy plus a netns for tests); the agent code runs inside its own Sprite;
 >   real checkpoint create and **restore-based rollback** were verified with a sentinel file and a manifest hash ([sprite-proof JSON](evidence/sample/sprite-proof-2026-11-27.json)).
-> - **One verified recovery, HYBRID setup:** all repository code, tests, the hidden oracle, checkpoints, rollbacks and clean verification ran on the
+> - **Verified recovery through the connector, HYBRID setup (run `87bdf406`):** connector reads from `renat-agent`; all repository code, tests, the hidden oracle, checkpoints, rollbacks and clean verification ran on the
 >   **real `renat-worker` Sprite**. Model inference (Qwen2.5-Coder-14B via Ollama) ran on the **build machine**, not in a Sprite, because the 14B model (~9 GB) does not fit the
->   8 GB default Sprite memory. Outcome **REVIVED**: 7/7 tests, oracle 4/4 ([evidence](evidence/sample/sprite-hybrid-run3/)).
+>   8 GB default Sprite memory. Outcome **REVIVED**: 7/7 tests, oracle 4/4, upstream unchanged ([evidence](evidence/sample/sprite-connector-hybrid-run4/)).
+>   An earlier HYBRID run without the connector also REVIVED ([run 3](evidence/sample/sprite-hybrid-run3/)).
 > - **Not yet achieved:** a recovery with the model also inside a Sprite. The 7B model inside the agent Sprite ran twice and ended **NOT_RECOVERED** both times
 >   (best: 6/7 tests, oracle 3/4). Its 8 runs on the build box also ended NOT_RECOVERED.
-> - **Pending:** the Sprites **GitHub connector** (gate T04 currently returns HTTP 404 because no connector is configured). Until it is set up, source is copied to the worker
->   from a local clone, and the run report says so.
+> - **GitHub connector: live.** From the agent Sprite, the Sprites GitHub connector read the repo, the commit and its git tree. The public clone was checked against that tree,
+>   and the worker Sprite could not reach the connector ([sprite-proof](evidence/sample/sprite-proof-2026-11-27-connector.json), [discover](evidence/sample/discover-2026-11-27-connector.json)).
 > - The demo target is a **seeded fixture** with intentionally introduced bugs: [banks02/renat-demo-weather](https://github.com/banks02/renat-demo-weather) at `1172a8c5`.
 
 ## The problem
@@ -37,7 +38,8 @@ controller measures itself.
 ## Real results so far (seeded fixture at `1172a8c5`)
 | Run | Where the code ran | Model and where | Outcome |
 |---|---|---|---|
-| `5ba067c2` (HYBRID) | real Sprite `renat-worker` | 14B, build machine | **REVIVED**: 7/7 tests, oracle 4/4, upstream unchanged |
+| `87bdf406` (HYBRID + **GitHub connector**) | real Sprite `renat-worker`; connector reads on `renat-agent` | 14B, build machine | **REVIVED**: 7/7, oracle 4/4, upstream unchanged (`git ls-remote`) |
+| `5ba067c2` (HYBRID, local source copy) | real Sprite `renat-worker` | 14B, build machine | **REVIVED**: 7/7 tests, oracle 4/4, upstream unchanged |
 | `248e5560`, `37e52d5d` | real Sprite `renat-worker` | 7B, inside Sprite `renat-agent` | NOT_RECOVERED (best 6/7, oracle 3/4) |
 | `4423e7dc`, `0c8b1417` | local executor | 14B, build machine | REVIVED (same patch) |
 | runs 1–8 | local executor | 7B, build machine | NOT_RECOVERED |
@@ -78,7 +80,7 @@ Owner ─ dashboard (127.0.0.1) ─┐
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install --no-index --find-links wheelhouse --require-hashes -r wheelhouse.lock
-.venv/bin/python -m pytest -q                     # 64 tests
+.venv/bin/python -m pytest -q                     # 72 tests
 scripts/doctor.sh                                  # versions, logins, model availability
 # needs Ollama serving a model named in the approval manifest (see BUILD_STATUS for the GGUF setup)
 scripts/demo.sh approvals/demo-weather-local-14b.json
@@ -98,9 +100,10 @@ PYTHONPATH=src RENAT_AGENT_SPRITE=renat-agent python3 -m renat sprite-proof   # 
 PYTHONPATH=src python3 -m renat run --approval approvals/demo-weather-sprite-worker-14b-boxmodel.json
 # All-Sprite (model inside renat-agent; 7B fits in 8 GB, but it has not recovered this fixture yet)
 PYTHONPATH=src RENAT_AGENT_SPRITE=renat-agent python3 -m renat run --approval approvals/demo-weather-sprite-localsource.json
-# After the GitHub connector is granted to renat-agent (pending):
+# With the GitHub connector granted to renat-agent only (Fly.io dashboard → Sprites → Connectors → GitHub → Name Prefix):
 PYTHONPATH=src RENAT_AGENT_SPRITE=renat-agent python3 -m renat discover --allow banks02/renat-demo-weather
-PYTHONPATH=src RENAT_AGENT_SPRITE=renat-agent python3 -m renat run --approval approvals/demo-weather-sprite.TEMPLATE.json
+# connector on renat-agent + code on renat-worker + model on this machine (what produced run 87bdf406)
+PYTHONPATH=src RENAT_AGENT_SPRITE=renat-agent RENAT_MODEL_RUNTIME=local python3 -m renat run --approval approvals/demo-weather-sprite.TEMPLATE.json
 ```
 
 ## Model provider, costs, limits
@@ -113,12 +116,13 @@ PYTHONPATH=src RENAT_AGENT_SPRITE=renat-agent python3 -m renat run --approval ap
 `BLOCKED_INFRA`, `MODEL_ERROR`, `CANCELLED`, `BUDGET_EXHAUSTED`. `REVIVED` can be reached only through `VERIFYING`.
 
 ## Tests
-`.venv/bin/python -m pytest -q`: 64 tests. That is 52 unit tests (policy, connector wrapper, state machine, source safety, redaction),
+`.venv/bin/python -m pytest -q`: 72 tests. That is 60 unit tests (policy, connector wrapper, state machine, source safety, redaction),
 8 controller integration tests and 4 Sprite-adapter tests against a fake `sprite` CLI that mimics the real output format. The integration tests use a clearly labelled **scripted test double** for
 verdict logic, and they are not counted as evidence of model repair.
 
 ## Known limitations
-- The GitHub connector path (T04, `discover`, gateway source fetch) is implemented but **not yet run live**. It needs the connector to be granted in the Fly.io dashboard.
+- The connector supplies metadata, the commit and the git tree. Source files come from a public HTTPS clone, checked against that tree (spec: P0 is public repos only).
+- The worker is kept away from the connector by its deny-all network policy. The connector's own name-prefix policy is a second layer, configured but not tested separately.
 - The verified recovery used the HYBRID setup (model outside the Sprite). An all-Sprite recovery needs a model that fits in 8 GB and succeeds, or more Sprite memory.
 - Run times are slow on CPU (8–15 min per run).
 - P0 supports one small Python project with pytest. There is no private-repo mode.

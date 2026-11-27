@@ -24,14 +24,23 @@ def run_proof(s, args) -> int:
     agent = SpriteAgentRuntime(s.agent_sprite)
     worker = SpriteExecutor(s.repair_sprite)
     res["agent_whoami"] = agent.call({"op": "whoami"})
-    # T04: authorised GET from the discovery Sprite through the gateway (status only, no body kept)
-    import subprocess
-    p = subprocess.run(agent._base("exec") + ["--no-stdin", "--", "curl", "-s", "-o", "/dev/null", "-w",
-                                              "%{http_code}", "-m", "20", args.gateway_url],
-                       capture_output=True, text=True, timeout=90)
-    res["T04_agent_gateway_status"] = p.stdout.strip()
-    # T05/T43: the repair Sprite must be denied
-    res["T05_worker_gateway"] = worker.probe_connector(args.gateway_url)
+    # T04: authorised read-only GETs from the discovery Sprite through the GitHub connector gateway
+    repo = args.repo
+    t04 = agent.call({"op": "github", "mode": "gateway", "allowlist": [repo],
+                      "calls": [{"kind": "repo", "repo": repo},
+                                {"kind": "mutation-probe", "method": "DELETE", "path": f"/repos/{repo}"}]})
+    conn = t04.get("connection") or {}
+    res["T04_agent_connector"] = {
+        "ok": bool(t04.get("ok")), "error": t04.get("error"), "connection_id": conn.get("connection_id"),
+        "account": conn.get("account"), "scopes": conn.get("scopes"), "access_policy": conn.get("access_policy"),
+        "repo": (t04.get("results") or [{}])[0].get("data", {}).get("full_name") if t04.get("ok") else None,
+        "statuses": [l.get("status") for l in t04.get("log", [])],
+        "app_rejects_mutation": (t04.get("results") or [{}, {}])[1].get("rejected") if t04.get("ok") else None}
+    gw = (f"https://api.sprites.dev/v1/gateway/github/{conn['connection_id']}/repos/{repo}"
+          if conn.get("connection_id") else args.gateway_url)
+    # T05/T43: the repair Sprite must be unable to use the connector (or even list connectors)
+    res["T05_worker_gateway"] = worker.probe_connector(gw) | {"url_kind": "exact connector URL" if conn else "generic"}
+    res["T05_worker_gateway_list"] = worker.probe_connector("https://api.sprites.dev/v1/gateway/list")
     res["T43_worker_netns"] = worker._probe_netns()
     worker.write_file(".keep", "")
     probe = f"import urllib.request;urllib.request.urlopen({args.egress_url!r},timeout=8)"
@@ -56,7 +65,7 @@ def run_proof(s, args) -> int:
         after = worker.tree_hashes("proof")
         res["T24_restore"] = {"restore_ms": int((time.monotonic() - t1) * 1000),
                               "sentinel_absent": "SENTINEL" not in after, "manifest_restored": after == base_hash}
-        res["T44_post_restore"] = {"worker_gateway": worker.probe_connector(args.gateway_url),
+        res["T44_post_restore"] = {"worker_gateway": worker.probe_connector(gw),
                                    "netns": worker._probe_netns()}
     except CheckpointUnavailable as e:
         res["T24_error"] = str(e)

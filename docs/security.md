@@ -18,5 +18,12 @@ Proven live on real Sprites (2026-11-27, `evidence/sample/sprite-proof-2026-11-2
 - checkpoint restore removes a sentinel file and restores the manifest;
 - isolation still holds after a restore.
 
-Not yet proven live: GitHub connector reads from the agent Sprite (T04 is pending; no connector is configured yet).
+GitHub connector (live, `evidence/sample/sprite-proof-2026-11-27-connector.json`):
+- GETs from the agent Sprite succeed (T04);
+- the worker cannot reach the exact connector URL or the gateway list;
+- RENAT itself sends only GETs on allowlisted routes.
+
+Caveats:
+- The OAuth scope `repo` would allow writes. A dashboard `allowed_endpoints` rule (e.g. `/repos/banks02/renat-demo-weather*`) would enforce read-only on the gateway side too.
+- A name prefix `renat-agent` also matches future Sprites named `renat-agent…`.
 Only the reviewed seeded fixture has been run.

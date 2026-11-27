@@ -142,6 +142,54 @@ class GitHubConnector:
         return kept
 
 
+    def tree(self, full_name: str, sha: str) -> list:
+        """Recursive git tree at an exact commit: [(path, mode, type, blob_sha)] for independent source comparison."""
+        commit, _ = self.get(f"/repos/{full_name}/commits/{sha}", category="commit")
+        tree_sha = ((commit.get("commit") or {}).get("tree") or {}).get("sha", "")
+        if not re.fullmatch(r"[0-9a-f]{40}", tree_sha):
+            raise ConnectorError("commit response has no tree sha")
+        data, _ = self.get(f"/repos/{full_name}/git/trees/{tree_sha}", {"recursive": "1"}, category="tree")
+        if data.get("truncated"):
+            raise ConnectorError("tree listing truncated; repository too large for P0")
+        return [(t["path"], t["mode"], t["type"], t["sha"]) for t in data.get("tree", [])]
+
+
+GATEWAY_LIST = "https://api.sprites.dev/v1/gateway/list"
+CONN_ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,64}$")
+
+
+def resolve_gateway_base(base: str | None, connection_id: str | None = None, timeout: int = 20) -> tuple[str, dict]:
+    """Return (gateway_base_url, info). The gateway URL needs the connection id
+    (https://api.sprites.dev/v1/gateway/github/<connection_id>); if it is not given, it is discovered from
+    the Sprite-identity-authenticated gateway list endpoint. No token is involved; only ids are returned."""
+    base = (base or GATEWAY_DEFAULT).rstrip("/")
+    if base != GATEWAY_DEFAULT:
+        cid = base[len(GATEWAY_DEFAULT) + 1:] if base.startswith(GATEWAY_DEFAULT + "/") else ""
+        if not CONN_ID_RE.fullmatch(cid):
+            raise ConnectorRejected("gateway base must be https://api.sprites.dev/v1/gateway/github/<connection_id>")
+        return base, {"connection_id": cid, "source": "configured"}
+    req = urllib.request.Request(GATEWAY_LIST, method="GET", headers={"User-Agent": "renat/0.1"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read(1024 * 1024))
+    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        raise ConnectorError(f"gateway list unavailable from this Sprite: {type(e).__name__}") from None
+    conns = [c for c in data.get("connections", []) if c.get("provider") == "github"]
+    if connection_id:
+        conns = [c for c in conns if c.get("id") == connection_id]
+    if not conns:
+        raise ConnectorError("no GitHub connector is granted to this Sprite (check the connector access policy)", 404)
+    if len(conns) > 1:
+        raise ConnectorRejected("several GitHub connectors are granted; set RENAT_GITHUB_CONNECTION to one id")
+    c = conns[0]
+    cid = c.get("id", "")
+    gb = (c.get("gateway_base_url") or "").rstrip("/")
+    if not CONN_ID_RE.fullmatch(cid) or gb != f"{GATEWAY_DEFAULT}/{cid}":
+        raise ConnectorRejected("unexpected gateway base URL from gateway list; refusing")
+    return gb, {"connection_id": cid, "source": "gateway-list", "account": c.get("provider_account_name"),
+                "scopes": c.get("scopes"), "access_policy": c.get("access_policy")}
+
+
 def _route_label(path: str) -> str:
     parts = path.split("/")
     if len(parts) > 3 and parts[1] == "repos":

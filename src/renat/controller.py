@@ -162,6 +162,7 @@ class Controller:
         sha = a["commit_sha"]
         allow_local = bool(a.get("allow_local_source"))
         ctx.report["environment"] = {"executor": self.ex.identity(), "agent_runtime": self.agent.label,
+                                     "model_runtime": getattr(getattr(self.model, "runtime", None), "label", None),
                                      "controller_python": subprocess.run(["python3", "--version"],
                                                                          capture_output=True, text=True).stdout.strip(),
                                      "git": subprocess.run(["git", "--version"], capture_output=True,
@@ -174,6 +175,18 @@ class Controller:
         # ---- 2. pin source --------------------------------------------------------------
         pinned = ctx.run_dir / "controller" / "pinned"
         clone_pinned(a["source_url"], sha, pinned, allow_local=allow_local)
+        ctree = getattr(ctx, "connector_tree", None)
+        if ctree is not None:
+            ls = _git(["ls-tree", "-r", "-t", "HEAD"], cwd=pinned).stdout.splitlines()
+            local = sorted((ln.split("\t", 1)[1], *ln.split("\t", 1)[0].split()) for ln in ls)
+            local = sorted((path, mode, typ, obj) for path, mode, typ, obj in local)
+            remote = sorted(tuple(t) for t in ctree)
+            same = local == remote
+            ctx.report["connector"]["clone_matches_connector_tree"] = same
+            self._event(ctx, "CONNECTOR", {"msg": f"public clone tree {'==' if same else '!='} connector git tree "
+                                                  f"at {sha[:12]} ({len(remote)} entries)"})
+            if not same:
+                raise Outcome("NEEDS_OWNER_INPUT", "public clone does not match the connector's tree at the approved SHA")
         info = scan_tree(pinned, sha, b.max_source_files, b.max_source_bytes)
         if info.language != "python":
             raise Outcome("UNSUPPORTED", f"language {info.language!r} not supported in P0")
@@ -392,7 +405,8 @@ class Controller:
         req = {"op": "github", "mode": mode, "allowlist": [repo], "base": conn.get("base"),
                "calls": [{"kind": "repo", "repo": repo},
                          {"kind": "commit", "repo": repo, "ref": ctx.approval["commit_sha"]},
-                         {"kind": "mutation-probe", "method": "DELETE", "path": f"/repos/{repo}"}]}
+                         {"kind": "mutation-probe", "method": "DELETE", "path": f"/repos/{repo}"},
+                         {"kind": "tree", "repo": repo, "ref": ctx.approval["commit_sha"]}]}
         r = self.agent.call(req)
         ctx.ev.write_json("connector_log.json", r.get("log", []))
         if not r.get("ok"):
@@ -407,7 +421,9 @@ class Controller:
         self._event(ctx, "CONNECTOR", {"msg": f"{mode}: repo id {meta.get('id')}, commit verified, "
                                               f"mutation probe rejected={r['results'][2]['rejected']}",
                                        "statuses": [l.get("status") for l in r.get("log", [])]})
+        ctx.connector_tree = r["results"][3]["data"]
         return {"mode": mode, "evidence": mode == "gateway", "repo_id": meta.get("id"),
+                "connection": r.get("connection"), "tree_entries": len(ctx.connector_tree),
                 "default_branch": meta.get("default_branch"), "license": meta.get("license"),
                 "commit_date": commit.get("date"), "requests": r.get("log", []),
                 "mutation_probe_rejected": r["results"][2]["rejected"], "runtime": self.agent.label}

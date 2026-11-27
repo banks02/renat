@@ -187,6 +187,9 @@ poll();
             if rep["repository"].get("seeded_fixture") else ""
         env = rep.get("environment") or {}
         exl = env.get("executor", {}).get("label", "?") if isinstance(env, dict) else "?"
+        mr = str((env.get("model_runtime") if isinstance(env, dict) else None) or rep["model"].get("runtime") or "?")
+        mrt = (f"<span class='badge warn'>HYBRID</span> {e(mr)}" if "HYBRID" in mr or "NOT inside" in mr
+               else e(mr))   # audit m: inference location must be visible, not just in report.json
         dl = "".join(f"<a href='/download/{e(run_id)}/{n}'>{n}</a> &nbsp; " for n in sorted(DOWNLOADABLE)
                      if (self.s.runs_dir / run_id / "evidence" / n).exists())
         body = f"""
@@ -194,6 +197,7 @@ poll();
 <div class=kv><div>Repository</div><div>{e(rep['repository']['repo'])}</div><div>Exact commit</div><div><code>{e(rep['repository']['commit_sha'])}</code></div>
 <div>Worker</div><div>{e(exl)}</div><div>Agent runtime</div><div>{e(str(env.get('agent_runtime', '?')) if isinstance(env, dict) else '?')}</div>
 <div>Model</div><div>{e(rep['model']['provider'])} / {e(rep['model']['model'])} · {rep['model']['calls']} calls</div>
+<div>Model runtime</div><div>{mrt}</div>
 <div>Final patch SHA-256</div><div><code>{e((rep.get('final_patch') or {}).get('sha256', 'none'))}</code></div>
 <div>Upstream</div><div>{e(json.dumps(rep.get('upstream')))}</div><div>Elapsed</div><div>{rep['elapsed_s']} s</div></div>
 <p>Download: {dl or '<span class=note>nothing to download</span>'}</p></div>

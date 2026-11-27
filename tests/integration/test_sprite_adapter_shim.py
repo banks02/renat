@@ -57,11 +57,9 @@ def test_controller_sprite_mode_checkpoint_rollback_and_verify(ex, tmp_path):
     from renat.config import Settings
     from renat.controller import Controller
     from tests_support import FIXTURE, IMPORT_FIX, UNIT_FIX, NoRuntime, ScriptedModel, git, proposal
-    if not FIXTURE.exists():
-        pytest.skip("fixture missing")
+    from renat.fixture import materialize
     repo = tmp_path / "fixture"
-    shutil.copytree(FIXTURE, repo)
-    sha = git(repo, "rev-parse", "HEAD")
+    sha = materialize(repo)
     s = Settings()
     s.home = tmp_path / "home"
     ap = tmp_path / "a.json"

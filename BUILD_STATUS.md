@@ -1,36 +1,44 @@
-# RENAT — BUILD_STATUS
+# RENAT: BUILD_STATUS
 
-Honest build log. Times are WAT (UTC+1) unless marked UTC. Nothing here is a checklist claim
-without evidence; unproven gates are marked **NOT YET PROVEN**.
+Honest build log. Times are WAT (UTC+1) unless marked UTC. Every claim below links to evidence. Anything not
+proven is marked **NOT PROVEN**. The sessions below the summary are kept as an append-only history; older
+entries describe the state at the time they were written.
 
-Last updated: 2026-11-26 ~22:20 WAT
+Last updated: 2026-11-27 ~22:30 WAT (Session 6, audit fixes). Spec: RENAT_BUILD_SPEC.md v2.1 (RENAT is the sole entry).
 
-## Summary
+## Current summary
 
-| Gate (spec §24) | Status | Evidence |
+| Gate (spec section 24) | Status | Evidence |
 |---|---|---|
-| Real model inference in agent loop | **PASS (local box, not yet on Sprite)** | Ollama 0.40.18 on the build box; Qwen2.5-Coder 7B/14B Q4_K_M GGUF; usage tokens/latency in every report |
-| Reproducible baseline failure at pinned SHA | **PASS (local executor)** | every run: `baseline-1`/`baseline-2` pytest exit 2 (1 collection error), oracle 0/4, identical signatures |
-| Genuine model-selected bounded repair | **PASS (local)** | run `4423e7dc…` (14B): 2 model calls, 2 attempts, cumulative 2-file patch |
-| Clean independent verification | **PASS (local)** | run `4423e7dc…`: fresh pinned clone, `git apply --check`, manifest check, fresh venv, 7/7 tests, 0 skipped, oracle 4/4, network denied |
-| Patch + report export, no upstream writes | **PASS (local)** | `final.patch` sha256 `8b6ff00a…c3ef`; fixture HEAD/refs identical before/after |
-| Owner fresh reproduction (T37) | **PASS (manual)** | see "Manual reproduction" below |
-| Runs on a Fly.io Sprite | **NOT YET PROVEN — blocked on login** | `sprite` CLI installed, not logged in |
-| GitHub connector read in recovery flow (T04) | **NOT YET PROVEN — blocked on Fly.io + GitHub connector** | code path implemented (`connector.mode=gateway`) |
-| Repair Sprite denied connector + egress (T05/T43) | **NOT YET PROVEN** | `renat sprite-proof` implemented, never run |
-| Sprite checkpoint/restore with sentinel (T24) | **NOT YET PROVEN live** | local runs use the labelled `WORKTREE_RESET_FALLBACK`; controller checkpoint/restore path exercised only against a fake CLI shim |
-| Public repo / demo / submission | **NOT DONE — needs the user** | nothing pushed or published |
+| Whole agent loop in a Sprite (controller, Planner, verdicts, connector, state, evidence) | **PASS** | run `7078a256` on `renat-agent`. The build box ran only the credential broker (122 allowlisted worker ops). `evidence/sample/insprite-run-b1/` |
+| Real model inference inside a Sprite | **PASS** (slow) | Qwen2.5-Coder-14B-Instruct **IQ3_XS** on Ollama inside `renat-agent` (8 GB, CPU): 2 calls, 525 s + 399 s |
+| Reproducible baseline failure at pinned SHA | **PASS** | baseline ×2 on `renat-worker`: pytest exit 2 (collection error), oracle 0/4 |
+| Model-selected bounded repair, rollback by Sprite restore | **PASS** | `7078a256`: attempt 1 (import fix) kept as base, then restore from checkpoint v29 (sentinel absent, manifest restored); attempt 2 two-file patch |
+| Clean independent verification | **PASS** | fresh slot on `renat-worker`, `git apply --check`, manifest ok, network denied: 7/7, 0 skipped, oracle 4/4 |
+| GitHub connector in the recovery flow (T04) | **PASS** | gateway reads from `renat-agent`: repo id, commit, git tree equals the public clone; mutation probe rejected |
+| Worker denied egress and connector (T05/T43); checkpoint/restore (T24) | **PASS** | `evidence/sample/sprite-proof-2026-11-27-connector.json` |
+| Patch and report export, no upstream writes | **PASS** | final patch sha256 `8b6ff00a…c3ef`; upstream refs digest identical before and after |
+| Second, unseen broken repo (audit M4) | **NOT RECOVERED** | fixture #2 `renat-demo-wordfreq`, run `e660db35` (box executor and box model): fixed 1 of 3 defects and exposed a policy false positive (`re.compile`), now fixed. A second attempt after the fix (`3c97d7db`, not unseen) reached 2 of 3 (5/6 tests, oracle 3/4) and is still NOT_RECOVERED |
+| Fresh-clone test suite | **PASS** | 84 passed, 0 skipped on a fresh clone (72 unit + 12 integration; independent re-audit Nov 28) (tests use the bundled fixture rebuilt at the pinned SHA) |
+| Demo video | **DONE (v2)** | `/workspace/renat-demo/renat-demo-v2.mp4` (2:17), recorded live from all-in-Sprite run `3d51ea2c` (REVIVED); raw cast and PROVENANCE-v2.md kept |
+| Post / submission | **Owner action** | drafts in docs/submission.md (post A) |
 
-Important labelling: every run so far used the **LOCAL executor + LOCAL agent runtime** on the
-build box. That is development evidence only (spec §6), **not** proof of the deployed Sprite flow.
-The target is a **seeded demo fixture** with intentionally introduced defects, not an abandoned project.
+How to read the earlier runs. Runs `87bdf406` (run 4) and `3c305f76` (run 5, the one in the video) were **HYBRID**:
+the controller ran on the build box, connector reads in `renat-agent`, all target code on `renat-worker`, and **model inference on the
+build box**. Both are real REVIVED runs, but not all-in-Sprite. Runs 1–10 used the local executor (development evidence).
+The targets are **seeded fixtures**, with defects introduced on purpose by the build agent, not real abandoned projects.
 
-## Environment (build box)
+Disclosed deviations in `7078a256`:
+- Slow-CPU overrides, recorded in the report: wall clock 3600 s instead of 1800 s, model timeout 1500 s, num_ctx 7168.
+- The IQ3_XS quant is used instead of Q4_K_M, because Q4_K_M does not fit 8 GB.
+
+## Environment (build box; updated 2026-11-28)
 
 - Debian 13, Linux 6.12, 8 vCPU, 15 GB RAM, no GPU. Python 3.13.5, git 2.47.3.
-- `flyctl v0.5.19` → `~/.fly/bin/flyctl` (via `curl -sL https://fly.io/install.sh | sh`). `flyctl auth whoami` → "no access token available".
-- `sprite version 2026-11-03 (4eb1509)` → `~/.local/bin/sprite` (via `curl -fsSL https://sprites.dev/install.sh | sh`). Not logged in.
-- `gh` present; `gh auth status` → "You are not logged into any GitHub hosts."
+- `flyctl v0.5.19` (`~/.fly/bin/flyctl`): logged in to the owner's Fly.io account (since Nov 27).
+- `sprite version 2026-11-03 (4eb1509)` (`~/.local/bin/sprite`): logged in (`sprite auth setup` with the owner's token). Sprites: `renat-agent` (connector-authorised; runs the agent loop and the Ollama model) and `renat-worker` (deny-all egress; no connectors).
+- `gh`: authenticated (used for the public repo `banks02/renat`).
+- Sprites inside: Python 3.13.17, git 2.53.0; Ollama 0.40.18 in `renat-agent` with `renat-coder-14b-iq3` (Qwen2.5-Coder-14B-Instruct IQ3_XS, 6.38 GB).
 - Ollama 0.40.18 (`curl -fsSL https://ollama.com/install.sh | sh`, after `sudo apt-get install -y zstd`).
   `ollama pull` from registry.ollama.ai failed (redirect to blob CDN blocked by box network), so GGUFs were
   downloaded from Hugging Face (`Qwen/Qwen2.5-Coder-{7B,14B}-Instruct-GGUF`, q4_k_m) and registered with
@@ -112,16 +120,14 @@ PYTHONPATH=src .venv/bin/python -m weathercli summary nope.csv # error: file not
 `/run/<id>/proof`, events API → 200; encoded traversal in download → 404; POST cancel without CSRF → 403.
 Bug found and fixed: SQLite connection shared across server threads.
 
-## Blockers (need the user)
-1. **Fly.io / Sprites login** (two waiting commands started 22:14–22:15 WAT in the background on the box; they complete on their own once approved):
-   - flyctl: `flyctl auth login` → approve <expired one-time login URL, redacted> (auto-completes within ~15 min; afterwards finish with `fly auth login --code <code shown after approving>`). Log: `/workspace/renat-tools/fly_login.log`.
-   - sprite: `sprite login` → approve <expired one-time login URL, redacted>. Log: `/workspace/renat-tools/sprite_login.log`. If it expires, rerun `sprite login` on the box.
-   - No account was created by the agent. The agentic auth.md sign-up was NOT used (it needs the user's email and registers an account).
-2. **GitHub connector**: Fly.io dashboard → Sprites → Connectors → add GitHub, authorise, grant ONLY to the agent Sprite.
-3. **Public fixture repo**: owner approval to create `OWNER/renat-demo-weather` (public) and push the fixture (same SHA).
-4. **Public RENAT repo**: owner approval to create/push the RENAT code (e.g. `OWNER/renat`). Needs `gh auth login` or the GitHub connector.
-5. **Demo video/post and submission form**: owner action (post tagging @flydotio; submit via https://fly.io/hacksgiving/).
-6. **One-entry decision**: RENAT vs ASHES (spec §3).
+## Open items needing the user (as of 2026-11-27 22:30 WAT)
+1. **Push approval.** All audit fixes are committed locally on `main` only. The public repo has not been updated since `278d9fb`.
+2. ~~Video~~: re-recorded on Nov 28 from all-in-Sprite run `3d51ea2c` (`renat-demo-v2.mp4`).
+3. **Post and submission.** The draft post and form text are in `docs/submission.md`. Posting and submitting are owner actions.
+4. **Optional paid speed-ups (NOT used):** a Sprite memory raise for a Q4 model, at an estimated ~$0.25–0.30 per run; or an OpenRouter model via the Sprites connector. Both are off by default and need explicit approval.
+5. **Optional:** a scoped Sprites token (sprites.dev account admin) would let the agent Sprite call the worker directly, without the broker. This is a user-only step.
+6. ~~Logins, GitHub connector, public fixture repo~~: done on Nov 27 (see the Session 4/5 entries).
+7. ~~One-entry decision (RENAT vs ASHES)~~: resolved. Spec v2.1 removed ASHES, so RENAT is the sole entry.
 
 ## Log
 - 21:21 spec copy read in full (367 lines).
@@ -299,3 +305,151 @@ Cost policy from the user: smallest config, no paid add-ons, no Fly apps/Postgre
   - Made from the raw asciinema recording of that live session (`live.cast`), plus 2 dashboard screenshots of the same run.
   - 9 idle waits (744 s → 105 s) are labelled "▶▶ FAST-FORWARD Nx · waiting S s real time", with a real-elapsed clock and a permanent "model: build box (HYBRID)" tag.
   - Provenance: `/workspace/renat-demo/PROVENANCE.md`. Nothing in the output was edited.
+
+## Session 6: audit fixes (2026-11-27, from 16:45 WAT)
+The independent audit (`AUDIT.md`, local only) says: honest, but not submission-ready.
+- **B1:** the controller, the Planner loop and the model ran on the build box in every REVIVED run.
+- **Other findings:** M2 stale header; M3 tests need `/workspace`; M4 one fixture only; M5 oracle ids and paths leak to the model; plus minor items.
+Work order: B1 → M5 → M3 → M2 → M4 → minor fixes → post draft. Local commits only; no push until the user says so.
+- **B1 design (16:50):** no Sprites token goes into any Sprite. `renat agent-run` pushes the code bundle to renat-agent and starts `renat run` there
+  (controller, Planner loop, verdicts, connector calls, state DB and evidence all run *inside renat-agent*).
+  Worker operations go back over the same `sprite exec` stdio to a **credential broker** on the build box (`src/renat/relay.py`). The broker:
+  - serves only a fixed allowlist (exec/push/pull/hash/checkpoint/restore on the configured worker; model calls only with `--model-relay`);
+  - logs every relayed call;
+  - makes no decisions.
+  Scoped Sprites tokens exist, but only in the sprites.dev web admin (a user step). This design avoids needing one.
+- **In-Sprite 14B attempts (renat-agent, 8 vCPU, 8192 MB, no swap; Ollama 0.40.18, flash-attn, q8_0 KV, num_ctx 7168):**
+  - Qwen2.5-Coder-14B **Q3_K_M** (7.34 GB, sha256 matches HF `2eda43d8…`): **does not fit**.
+    The load used 7,866 MB (325 MB available) and thrashed; still loading after ~15 min, then Ollama timed out. Deleted.
+  - Qwen2.5-Coder-14B **IQ3_XS** (6.38 GB, bartowski, sha256 matches HF `57e5a8ea…`): **fits**. Peak 7,209 MB used (982 MB available), llama-server RSS 7.29 GB.
+    Weights 5,947 MiB + KV 714 MiB + compute 276 MiB. Probe: load 146 s; 3,322-token prompt in 269 s (~12 tok/s); generation ~1.9 tok/s.
+    So one real RENAT call (3.4k–5.5k prompt tokens) ≈ 6–9 min, and a 2-call recovery ≈ 15–20 min.
+  - Note: a `sprite exec` session with stdin attached and no traffic dropped after ~11.5 min (i/o timeout).
+    The relay therefore sends a heartbeat line every 15 s.
+
+### Session 6, 21:30 WAT: relay smoke test passes
+- Fixes: the agent bundle is now an uncompressed tar, because `_push_tar` runs `tar -x` with no `-z`. Also, `sprite exec` keeps only the LAST `--env` flag, so the broker now passes one comma-separated `--env` list and refuses values containing commas.
+- Live smoke test (`agent-run --remote-cmd scripts/relay_smoke.py`), with the controller on renat-agent:
+  - The worker identity, a worker run (`denied-netns`) and the egress probe (curl exit 6, denied) were all relayed.
+  - The GitHub connector returned 200.
+  - After 40 s of silence the heartbeat kept the session up; the broker log shows 4 relayed calls, remote_exit 0, 45.9 s.
+
+### Session 6, 21:40 WAT: M5, crash reconcile, spec v2.1
+- **Spec v2.1** (user, Nov 27): ASHES is removed and RENAT is the sole entry. The calendar shifted: Nov 28 baseline/repair/verification; Nov 29 report/README/demo/submission. Technical requirements are unchanged. The one ASHES reference (blocker 6) is now marked resolved.
+- **M5 (oracle semantics and expected results unchanged):**
+  - The model now sees only opaque case numbers ("case 1..N").
+  - Oracle inputs are written to `oracle-inputs/case-N` on disk.
+  - Every `…oracle-inputs/…` path in a stderr tail is replaced with `<hidden-oracle-input>` before the model sees it.
+  - The wording now reads "Case names, inputs, arguments and expected outputs are withheld from the model".
+  - Every model prompt is saved exactly as sent, at `evidence/prompts/call-N.json`.
+- **Crash handling:**
+  - Any unexpected controller exception now ends in BLOCKED_INFRA, not an uncaught crash.
+  - `Store.reconcile_stale()` runs at controller start: a non-terminal run that doesn't hold the lock is marked BLOCKED_INFRA with a RECONCILED event that lists its unresolved intents.
+- **Tests:** 4 new unit tests. Full local suite: 81 passed.
+- **In progress:** the B1 in-Sprite run, started 21:30 WAT on code from before these M5 edits (bundle pushed at launch).
+
+### Session 6, 21:40 WAT: M3 fixed
+- New module `renat.fixture` and command `renat fixture`. They rebuild the bundled `fixtures/renat-demo-weather` as a git repo with the original author, committer, date and message. The result is HEAD `1172a8c553fda17806398aed82b22813e75e3ca0`, identical to the pinned SHA; the module raises an error if it differs.
+- The integration tests now build that repo in tmp; the skipif on `/workspace/renat-fixtures` is gone. The local approval manifests use the repo-relative `renat-home/fixtures/renat-demo-weather`; the loader resolves relative local paths against the project root.
+- Fresh `git clone` of main into /tmp, with `/workspace/renat-fixtures` temporarily hidden: **81 passed, 0 skipped** (69 unit + 12 integration). The README counts are updated.
+
+### Session 6, 21:39 WAT: M4 fixture #2 prepared (not yet run)
+- `renat-demo-wordfreq` is a seeded word-frequency CLI with a README contract and 6 pytest tests (baseline: 4 failed, 2 passed). Its pinned SHA is `1169a7ca…`, rebuilt by `renat fixture --name renat-demo-wordfreq`.
+- Three defects, of types different from fixture #1:
+  - case-folding logic;
+  - top-N off-by-one;
+  - catching the wrong exception type.
+- The defects are not listed in the code, the approval or anything model-visible. RENAT has never run on this fixture.
+- New oracle `oracles/renat-demo-wordfreq.json`: 4 cases, 2 of them negative, derived from the README contract.
+- Honesty notes:
+  - I (the build agent) wrote both the defects and the oracle.
+  - Before writing the oracle I checked, in a throwaway /tmp copy since deleted, that a fix exists. That fix is not stored anywhere RENAT can read.
+  - The fixture is not published, because a new public repo was not approved. That makes it local-source only, with connector mode none.
+
+### Session 6, ~21:55 WAT: B1 in-Sprite run 1 lost its session (partial result, honest)
+- Run `f9253e85`, started 21:30 WAT: `agent-run` with the controller, planner, connector calls AND model inference in renat-agent (Qwen2.5-Coder-14B IQ3_XS, Ollama, num_ctx 7168). The worker ops were relayed to renat-worker.
+- What happened:
+  - Baseline failed ×2 (pytest collection error, oracle 0/4); checkpoint v27.
+  - In-Sprite model call 1 proposed a correct diagnosis of the import error (`celsius_to_fahrenheit` → `c_to_f`).
+  - Attempt 1 gave 5/7 tests and oracle 3/4. It improved the metrics, then rolled back by Sprite restore (sentinel absent, manifest restored).
+  - During plan 2 the exec session dropped (`read tcp … i/o timeout`) at wall 630.9 s, after 74 relayed calls. The remote controller died with the session, and ~2 min later the Sprite's userland was reset (Ollama gone; dmesg shows a root nbd remount). The run is left non-terminal in the agent DB; the next controller start reconciles it to BLOCKED_INFRA.
+  - Partial evidence was pulled to `renat-home/agent-sprite/runs/f9253e85…`.
+- Not a verified recovery. Session ages at the two drops: ~11.5 min (probe) and ~10.5 min (this run).
+- Fixes:
+  - The broker now also sends heartbeats on stdin, so both directions carry traffic. The broker log records heartbeat gaps.
+  - `agent-run` pulls the newest remote run even when the controller dies before its final line.
+- Test: a 422 s relay-silent session survived (28 heartbeats, max gap 15.4 s).
+- Next: make the relay reconnectable (detached controller plus a re-attaching bridge with request sequence numbers and cached responses). Sessions may be capped at ~10 min.
+
+### Session 6, ~22:05 WAT: reconnectable relay (relay_rc)
+- `agent-run` now starts the controller DETACHED in renat-agent (`setsid nohup`; exit code written to a file). The controller listens on a 0600 unix socket.
+- Each `sprite exec` session carries only a thin bridge. If it drops, the broker re-attaches and resumes the controller log from its byte offset.
+- Requests carry sequence numbers. The controller re-sends its pending request after a reconnect, and the broker answers a repeated seq from its cache, so no worker op runs twice. There is still no Sprites token inside the Sprite.
+- Unit test: same seq is re-sent after a dropped bridge (70 unit tests).
+- Live forced-drop test: I killed the bridge inside renat-agent mid-run. Broker log: session 1 ended at 39.6 s (bridge exit 143); session 2 re-attached; the remaining relayed call succeeded; controller exit 0; 2 sessions, 64.8 s.
+
+### Session 6, 22:19 WAT: **B1 achieved: REVIVED with everything in Sprites, model included** (run `7078a256`)
+- Command: `renat agent-run --approval approvals/demo-weather-sprite-insprite-iq3.json`, using the reconnectable relay and the disclosed overrides RENAT_RUN_WALL_CLOCK_S=3600, RENAT_MODEL_TIMEOUT_S=1500 and RENAT_OLLAMA_NUM_CTX=7168 (all recorded in `report.model.overrides`).
+- Where things ran:
+  - **renat-agent Sprite (8 GB, CPU only):** controller state machine, Planner, verdicts, GitHub connector calls (gateway; repo id, commit, tree check, mutation probe rejected), state DB, evidence.
+  - **Also renat-agent:** **model inference** with Qwen2.5-Coder-14B-Instruct IQ3_XS (6.38 GB GGUF) on Ollama, flash-attn, q8_0 KV. Label: "IN-SPRITE: Ollama inside renat-agent (no inference outside the Sprite)".
+  - **renat-worker Sprite:** all target code, baseline ×2, attempts, oracle, checkpoint v29, sprite-restore rollback, clean verification (network denied).
+  - **Build box:** only the credential broker, which executed 122 allowlisted worker ops over 1 session. No inference and no decisions ran on the box.
+- Path to REVIVED:
+  - Attempt 1 fixed the import: 5/7 tests, oracle 3/4. Kept as the progress base, then rolled back by Sprite restore.
+  - Attempt 2 produced a 2-file patch, sha256 `8b6ff00a…c3ef`, byte-identical to the earlier box-model runs.
+  - Verify: 7/7 tests, 0 skipped, oracle 4/4, manifest ok. Upstream refs unchanged.
+- Model:
+  - Call 1: 524.7 s (load 135.7 s, prompt 3455 tokens in 276.6 s, 215 tokens out in 112.3 s).
+  - Call 2: 399.1 s (3931 tokens in 310.5 s, 162 tokens out in 88.4 s).
+- Run elapsed 980.3 s; broker wall 983.5 s.
+- The saved prompts (`prompts/call-1.json`, `call-2.json`) contain no oracle case names, inputs or paths. The model sees only "case N", the exit code and a path-stripped stderr tail.
+- Evidence: `evidence/sample/insprite-run-b1/`, sanitized; includes the report, patch, prompts, plan transcripts, broker log and console.
+- Cost (ESTIMATE, not a measured bill): ~16 min of an 8 GB Sprite near full CPU, plus the worker. At $0.021875/GB-h and $0.0385/CPU-h that is roughly $0.10–0.15. No paid add-ons; no memory raise.
+- Also found: the build box is suspended while the build agent is idle-waiting. That stalls the broker and very likely caused run 1's dropped session. The detached controller and reconnecting bridge make the run survive this.
+
+### Session 6, 22:25 WAT: **M4 result: NOT_RECOVERED on the unseen fixture #2** (run `e660db35`, first and only unseen attempt)
+- Setup: local executor plus the 14B Q4_K_M model on the build box (development evidence, not Sprites). The Sprites were busy with B1.
+- Baseline ×2: 4 of 6 tests failed, oracle 1/4. Elapsed 863.8 s, 10 model calls.
+- Attempt 1 fixed the top-N off-by-one (failures 4→2) and was kept as the base.
+- Attempt 2 lowercased the regex *matches* instead of the input text, which was still wrong (2 failures, oracle 1/4).
+- Attempt 3: every proposal was rejected. The model never addressed the wrong-exception defect.
+- **Engine bug exposed:** the prohibited-pattern scan matched `re.compile(` as "dynamic code execution" and rejected 7 proposals, including regex-based case-folding fixes.
+- Fix (generic): the scan now matches only builtin `exec/eval/compile(`, plus `__import__`, `importlib` and builtins. Unit test added (72 unit).
+- Evidence: `evidence/sample/m4-wordfreq-unseen-run1/`.
+- Any rerun after this fix is NOT an unseen-repo result, and is labelled that way.
+
+### Session 6, 22:45 WAT: minor fixes and the M4 rerun
+- Worker checkpoints pruned: 15 automatic `pre-restore` snapshots deleted (v3…v28). All run-baseline checkpoints referenced by evidence are kept: v1, v2, v4, v7, v11, v15, v17, v19, v23, v27, v29, v30, v31.
+- `.env.example` documents RENAT_MODEL_RUNTIME, `relay`, and the three disclosed overrides.
+- README now leads with run 7078a256, and the HYBRID runs are labelled. The post and description are in docs/submission.md, with two post variants depending on the video.
+- M4 rerun `969b6970` (after the policy fix; the fixture is **no longer unseen**): attempt 1 again fixed the off-by-one (2 failures, oracle 1/4). At attempt 2 the build box's Ollama runner crashed ("model runner has unexpectedly stopped"), giving **MODEL_ERROR** (infra, not a model verdict). Retrying once.
+
+### Session 7, 2026-11-28 09:20 WAT: re-audit minor items (R-m1…R-m4)
+- The test count is now 84 (72 unit + 12 integration; 0 skipped on a fresh clone), in README and the summary.
+- The Environment section is updated: flyctl, sprite and gh are all logged in now; the Sprite versions are listed.
+- `scripts/sanitize_evidence.py` no longer contains any owner literal. Extra literals come from the env var `RENAT_REDACT_LITERALS`.
+- docs/submission.md: post A only. The description drops the bracketed sentence and says the check's "inputs and expected outputs the model never sees" (R-m4).
+- The M4 rerun `3c97d7db` (wordfreq, engine changed after seeing it; NOT an unseen result) is still running and is left alone.
+
+### Session 7, 09:25 WAT: M4 rerun `3c97d7db` finished: **NOT_RECOVERED**
+- Setup: fixture #2 wordfreq, box executor and box 14B Q4_K_M model, engine after the `re.compile` fix. This is NOT an unseen-repo result.
+- 572.8 s, 4 model calls.
+- Attempt 1 fixed the off-by-one: 4/6 tests, oracle 1/4, kept as the base.
+- Attempt 2 added `re.IGNORECASE` plus lowercasing: 5/6, oracle 3/4. Kept, 2 of 3 defects fixed.
+- Attempt 3 changed 2 files and broke test collection (pytest exit 2, oracle 0/4). Rolled back.
+- The wrong-exception defect (`except ValueError` where `OSError` is needed) was never fixed.
+- Evidence: `evidence/sample/m4-wordfreq-rerun-after-policy-fix/`. README, the summary and the description are updated.
+
+### Session 7, 09:45 WAT: demo video v2 recorded from a fresh all-in-Sprite run
+- Live run `3d51ea2c` on banks02/renat-demo-weather @1172a8c5, model IQ3_XS inside renat-agent: **REVIVED**.
+  - Baseline ×2 (exit 2, oracle 0/4); checkpoint v33.
+  - Attempt 1: 5/7, oracle 3/4; sprite-restore in 7.0 s (sentinel absent, manifest ok).
+  - Attempt 2, then clean verify: 7/7, 0 skipped, oracle 4/4. Upstream refs unchanged. Patch `8b6ff00a…` again.
+  - Model calls: 576 s and 395 s. Run elapsed 1231.7 s.
+  - Broker: 122 worker ops, 0 model ops, 1 session (1234.7 s).
+- Video: `/workspace/renat-demo/renat-demo-v2.mp4`, 2:17, H.264 1280x720. Raw cast `v2/live_v2.cast`, script, render and `PROVENANCE-v2.md` are kept.
+  - 9 labelled fast-forwards, real elapsed clock.
+  - Plain-English captions; an end card with the limitations (seeded repo, ~21 min real time, wordfreq NOT recovered 1/3 then 2/3).
+  - No HYBRID footage.
+- Evidence: `evidence/sample/insprite-run-video-v2/` (sanitized).

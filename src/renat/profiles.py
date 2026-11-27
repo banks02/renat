@@ -123,9 +123,9 @@ def run_oracle(ex, slot: str, oracle: dict, timeout: int) -> OracleResult:
     from .evidence import sha256_bytes
     py = "{root}/" + slot + "/venv/bin/python"
     results, passed = [], 0
-    for case in oracle["cases"]:
+    for n, case in enumerate(oracle["cases"], 1):
         cid = case["id"]
-        inputs = f"{slot}/oracle-inputs/{cid}"
+        inputs = f"{slot}/oracle-inputs/case-{n}"   # opaque on-disk name: case ids never reach the model
         ex.remove(inputs)
         ex.write_file(f"{inputs}/.keep", "")
         for name, content in (case.get("files") or {}).items():
@@ -144,7 +144,7 @@ def run_oracle(ex, slot: str, oracle: dict, timeout: int) -> OracleResult:
         elif case.get("expect_stderr_contains") and case["expect_stderr_contains"] not in r.stderr:
             ok, reason = False, "stderr missing expected message"
         passed += ok
-        results.append({"id": cid, "passed": ok, "exit_code": r.exit_code, "reason": reason,
+        results.append({"id": cid, "n": n, "passed": ok, "exit_code": r.exit_code, "reason": reason,
                         "stdout_sha256": sha256_bytes(out.encode()), "stderr_tail": r.stderr[-600:],
                         "network": r.network, "duration_ms": r.duration_ms})
     return OracleResult(results, passed, len(results))

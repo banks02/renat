@@ -1,0 +1,19 @@
+[
+  {
+    "call": 1,
+    "error": "prohibited pattern in new code (dynamic code execution): WORD = re.compile(r\"[a-z]+(?:'[a-z]+)*\", re.IGNORECASE)",
+    "kind": "policy_rejected",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The `test_tokenize_is_case_insensitive` test fails because the `tokenize` function does not handle case insensitivity correctly. The regex pattern should be case-insensitive.\",\n      \"evidence_ids\": [\"ev-0011\", \"ev-0016\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"WORD = re.compile(r\\\"[a-z]+(?:'[a-z]+)*\\\")\",\n      \"new_text\": \"WORD = re.compile(r\\\"[a-z]+(?:'[a-z]+)*\\\", re.IGNORECASE)\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"The change to the regex pattern might affect other parts of the code that rely on case-sensitive tokenization.\"]\n}"
+  },
+  {
+    "call": 2,
+    "error": "prohibited pattern in new code (dynamic code execution): WORD = re.compile(r\"[a-z]+(?:'[a-z]+)*\", re.IGNORECASE)",
+    "kind": "policy_rejected",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The `tokenize` function in `src/wordfreq/count.py` is case-sensitive, causing the test `test_tokenize_is_case_insensitive` to fail. The regex pattern should be modified to include case-insensitivity.\",\n      \"evidence_ids\": [\"ev-0010\", \"ev-0018\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"WORD = re.compile(r\\\"[a-z]+(?:'[a-z]+)*\\\")\",\n      \"new_text\": \"WORD = re.compile(r\\\"[a-z]+(?:'[a-z]+)*\\\", re.IGNORECASE)\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"Modifying the regex pattern might affect other parts of the code that rely on case-sensitive tokenization.\"]\n}"
+  },
+  {
+    "call": 3,
+    "kind": "propose",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The test 'test_tokenize_is_case_insensitive' fails because the tokenizer does not handle case insensitivity correctly. The tokenizer should convert all words to lowercase before returning them.\",\n      \"evidence_ids\": [\"ev-0011\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"return WORD.findall(text)\",\n      \"new_text\": \"return [word.lower() for word in WORD.findall(text)]\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"Modifying the tokenizer behavior might affect other parts of the application.\"]\n}"
+  }
+]

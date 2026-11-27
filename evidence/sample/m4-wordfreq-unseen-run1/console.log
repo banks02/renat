@@ -1,0 +1,39 @@
+[CONNECTOR] connector not used: local seeded fixture (dev mode; not connector evidence)
+== APPROVED approval manifest by operator (local dev run of the seeded fixture; no GitHub, no Sprite)
+== SOURCE_PINNED HEAD == 1169a7ca43b1096bbf6a5c31045f5fbabb3a57f5
+== BASELINE_RUNNING 
+[CHECKS] baseline-1: pytest exit=1 tests=6 failed=4 errors=0 skipped=0; oracle 1/4
+[CHECKS] baseline-2: pytest exit=1 tests=6 failed=4 errors=0 skipped=0; oracle 1/4
+== BASELINE_FAILED reproducible baseline failure observed twice
+[CHECKPOINT] checkpoint unavailable -> labelled worktree-reset fallback: local executor has no checkpoints; use labelled WORKTREE_RESET fallback
+== PLAN_READY 
+[POLICY_REJECTED] attempt 1 call 1: proposal rejected (not executed): prohibited pattern in new code (dynamic code execution): WORD = re.compile(r"[a-zA-Z]+(?:'[a-zA-Z]+)*")
+[POLICY_REJECTED] attempt 1 call 2: proposal rejected (not executed): prohibited pattern in new code (dynamic code execution): WORD = re.compile(r"[a-zA-Z]+(?:'[a-zA-Z]+)*")
+== REPAIRING 
+[PATCH] attempt 1: 1 file(s) changed, sha256 24affb906bbe
+[CHECKS] attempt-1: pytest exit=1 tests=6 failed=2 errors=0 skipped=0; oracle 1/4
+[PROGRESS] attempt 1 improved controller metrics (4, 1, -2); kept as base for next plan (still unverified)
+== ROLLBACK checks failed
+[ROLLBACK] WORKTREE_RESET_FALLBACK: sentinel absent=True, baseline manifest restored=True
+== PLAN_READY 
+[POLICY_REJECTED] attempt 2 call 1: proposal rejected (not executed): prohibited pattern in new code (dynamic code execution): WORD = re.compile(r"[a-z]+(?:'[a-z]+)*", re.IGNORECASE)
+[POLICY_REJECTED] attempt 2 call 2: proposal rejected (not executed): prohibited pattern in new code (dynamic code execution): WORD = re.compile(r"[a-z]+(?:'[a-z]+)*", re.IGNORECASE)
+== REPAIRING 
+[PATCH] attempt 2: 1 file(s) changed, sha256 902d17484465
+[CHECKS] attempt-2: pytest exit=1 tests=6 failed=2 errors=0 skipped=0; oracle 1/4
+== ROLLBACK checks failed
+[ROLLBACK] WORKTREE_RESET_FALLBACK: sentinel absent=True, baseline manifest restored=True
+== PLAN_READY 
+[POLICY_REJECTED] attempt 3 call 1: proposal rejected (not executed): patch is identical to failed attempt 2
+[POLICY_REJECTED] attempt 3 call 2: proposal rejected (not executed): prohibited pattern in new code (dynamic code execution): WORD = re.compile(r"[a-z]+(?:'[a-z]+)*", re.IGNORECASE)
+[POLICY_REJECTED] attempt 3 call 3: proposal rejected (not executed): patch is identical to failed attempt 2
+[POLICY_REJECTED] attempt 3 call 4: proposal rejected (not executed): patch is identical to failed attempt 2
+== REPAIRING 
+== ROLLBACK all proposals rejected; worker untouched
+== NOT_RECOVERED no verified fix within 3 attempts
+{
+  "run_id": "e660db35-e7e9-4fb2-ab75-9425d3f8099c",
+  "outcome": "NOT_RECOVERED",
+  "reason": "no verified fix within 3 attempts",
+  "report": "/workspace/renat/renat-home/runs/e660db35-e7e9-4fb2-ab75-9425d3f8099c/evidence/report.json"
+}

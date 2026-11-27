@@ -21,7 +21,7 @@ class LocalAgentRuntime:
 
     def call(self, req: dict) -> dict:
         p = subprocess.run(["python3", "-m", "renat.agent_rpc"], input=json.dumps(req).encode(),
-                           capture_output=True, timeout=1200, env={**os.environ, "PYTHONPATH": str(PKG_DIR.parent)})
+                           capture_output=True, timeout=int(os.environ.get("RENAT_MODEL_TIMEOUT_S") or 900) + 300, env={**os.environ, "PYTHONPATH": str(PKG_DIR.parent)})
         if p.returncode != 0:
             return {"ok": False, "error": f"agent_rpc exit {p.returncode}: {p.stderr.decode()[-400:]}"}
         return json.loads(p.stdout)
@@ -72,12 +72,18 @@ class RuntimeModel:
     def __init__(self, runtime, provider: str, model: str, url: str, max_calls: int):
         self.runtime, self.provider, self.model, self.url = runtime, provider, model, url
         self.max_calls, self.calls, self.usage = max_calls, 0, []
+        self.prompt_dir = None   # set by the controller; each call's exact (already redacted) prompt is saved here
 
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
         if self.calls >= self.max_calls:
             raise BudgetExhausted(f"model call budget exhausted ({self.max_calls})")
         self.calls += 1
         t0 = time.monotonic()
+        if self.prompt_dir is not None:
+            self.prompt_dir.mkdir(parents=True, exist_ok=True)
+            (self.prompt_dir / f"call-{self.calls}.json").write_text(json.dumps(
+                {"call": self.calls, "model": self.model, "temperature": temperature,
+                 "system": system, "user": user}, indent=2))
         r = self.runtime.call({"op": "model", "system": system, "user": user,
                                "config": {"provider": self.provider, "model": self.model, "url": self.url,
                                           "temperature": temperature}})
@@ -91,5 +97,7 @@ class RuntimeModel:
         return r["text"]
 
     def describe(self) -> dict:
+        ov = {k: os.environ[k] for k in ("RENAT_RUN_WALL_CLOCK_S", "RENAT_MODEL_TIMEOUT_S", "RENAT_OLLAMA_NUM_CTX")
+              if os.environ.get(k)}
         return {"provider": self.provider, "model": self.model, "calls": self.calls, "usage": self.usage,
-                "runtime": self.runtime.label}
+                "runtime": self.runtime.label, "overrides": ov}

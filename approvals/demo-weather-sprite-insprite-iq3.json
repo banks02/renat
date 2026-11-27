@@ -1,0 +1,26 @@
+{
+  "repo": "banks02/renat-demo-weather",
+  "source_url": "https://github.com/banks02/renat-demo-weather",
+  "commit_sha": "1172a8c553fda17806398aed82b22813e75e3ca0",
+  "connector": {
+    "mode": "gateway"
+  },
+  "editable_globs": [
+    "src/*.py"
+  ],
+  "readable_globs": [
+    "src/*.py",
+    "tests/*.py",
+    "README.md",
+    "pyproject.toml"
+  ],
+  "check_profile": "python-pytest",
+  "oracle": "oracles/renat-demo-weather.json",
+  "model_provider": "ollama",
+  "model": "renat-coder-14b-iq3",
+  "allow_local_source": false,
+  "expires_at": "2026-11-30T08:00:00Z",
+  "approved_by": "banks02 (owner; re-confirm before each run)",
+  "seeded_fixture": true,
+  "notes": "B1 in-Sprite manifest: controller + planner + connector calls + model inference all inside renat-agent (Qwen2.5-Coder-14B-Instruct IQ3_XS, Ollama, flash-attn, q8_0 KV, num_ctx 7168, 8 GB Sprite, CPU only). Worker operations relayed to renat-worker by the credential broker. Slow-CPU overrides disclosed in report."
+}

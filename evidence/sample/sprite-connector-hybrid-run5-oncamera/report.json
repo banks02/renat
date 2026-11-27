@@ -1,0 +1,544 @@
+{
+  "approved_commands": {
+    "deps": "pip install --no-index --find-links wheelhouse --require-hashes -r wheelhouse.lock",
+    "oracle": "frozen argv from oracle file; expected outputs stay in controller",
+    "pytest": "<slot>/venv/bin/python -m pytest -q -p no:cacheprovider -rfEsxX --junitxml=<slot>/results/<phase>.xml (cwd <slot>/tree)"
+  },
+  "artifacts": [
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/baseline-1-pytest.log",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd",
+      "sha256": "5a946e63485b19cc549cd34808857f1918a3bc00fe402e1a90d0519d00021e86",
+      "verified": true
+    },
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/baseline-2-pytest.log",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd",
+      "sha256": "abf7a748021311849c7e95d43097c039a266460051883f59844c9f04cbe56bfb",
+      "verified": true
+    },
+    {
+      "kind": "patch",
+      "path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/attempts/1/candidate.patch",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd",
+      "sha256": "254c0609452dbf7c50ffc1b2a6b7b95170e7e7aca8f7f2ea2ce96b940bd201de",
+      "verified": true
+    },
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/attempt-1-pytest.log",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd",
+      "sha256": "9af6cfc3ef0740a2353746a78ddda4eecbab6a9730e5be0869ef8c9aa1d96065",
+      "verified": true
+    },
+    {
+      "kind": "patch",
+      "path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/attempts/2/candidate.patch",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd",
+      "sha256": "8b6ff00af2b85c69e19f87481b859c29f6ce8926bca31ebef3587d418a97c3ef",
+      "verified": true
+    },
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/attempt-2-pytest.log",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd",
+      "sha256": "aa8378c8cd8971daad26a2dbdb22a1c312dc72e9105a0f11039f7dbb2b12a772",
+      "verified": true
+    },
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/verify-pytest.log",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd",
+      "sha256": "9b79d2ad08b1947d91a197b945e1b605d76a222eac9dd3aec0f445ae8dbcbb60",
+      "verified": true
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "diagnosis": [
+        {
+          "claim": "The import of 'celsius_to_fahrenheit' from 'weathercli.units' in 'src/weathercli/summary.py' fails because 'celsius_to_fahrenheit' is not defined in 'weathercli.units'. The correct function name is 'c_to_f'.",
+          "evidence_ids": [
+            "ev-0002",
+            "ev-0004"
+          ]
+        }
+      ],
+      "files_changed": [
+        "src/weathercli/summary.py"
+      ],
+      "model_calls": 1,
+      "oracle": "3/4",
+      "patch_sha256": "254c0609452dbf7c50ffc1b2a6b7b95170e7e7aca8f7f2ea2ce96b940bd201de",
+      "plan_outcome": "proposal",
+      "progress_kept_as_base": true,
+      "pytest": {
+        "duration_ms": 512,
+        "errors": 0,
+        "exit_code": 1,
+        "failing": [
+          "tests.test_summary::test_default_unit_is_supported",
+          "tests.test_summary::test_summarise_default_unit_fahrenheit"
+        ],
+        "failures": 2,
+        "green": false,
+        "junit_ok": true,
+        "network": "denied-netns",
+        "passed": 5,
+        "skipped": 0,
+        "tests": 7,
+        "timed_out": false
+      },
+      "rejected_proposals_not_executed": [],
+      "risks": [
+        "The change renames the imported function, which might affect other parts of the code that rely on the old name."
+      ],
+      "rollback": {
+        "duration_ms": 8108,
+        "manifest_matches": true,
+        "mode": "sprite-restore",
+        "problems": [],
+        "sentinel_absent": true
+      },
+      "worker_drift": []
+    },
+    {
+      "attempt": 2,
+      "diagnosis": [
+        {
+          "claim": "The default unit in `config.py` is misspelled as 'farenheit' instead of 'fahrenheit'.",
+          "evidence_ids": [
+            "ev-0013",
+            "ev-0018"
+          ]
+        }
+      ],
+      "files_changed": [
+        "src/weathercli/config.py",
+        "src/weathercli/summary.py"
+      ],
+      "model_calls": 1,
+      "oracle": "4/4",
+      "patch_sha256": "8b6ff00af2b85c69e19f87481b859c29f6ce8926bca31ebef3587d418a97c3ef",
+      "plan_outcome": "proposal",
+      "pytest": {
+        "duration_ms": 738,
+        "errors": 0,
+        "exit_code": 0,
+        "failing": [],
+        "failures": 0,
+        "green": true,
+        "junit_ok": true,
+        "network": "denied-netns",
+        "passed": 7,
+        "skipped": 0,
+        "tests": 7,
+        "timed_out": false
+      },
+      "rejected_proposals_not_executed": [],
+      "risks": [
+        "Changing the default unit might affect existing user configurations."
+      ],
+      "verification": {
+        "reason": "clean verify: 7/7 tests passed, oracle 4/4, no skips, manifest ok",
+        "status": "REVIVED"
+      },
+      "worker_drift": []
+    }
+  ],
+  "authorization": {
+    "approved_by": "banks02 (owner; re-confirm before each run)",
+    "editable_globs": [
+      "src/*.py"
+    ],
+    "expires_at": "2026-11-30T08:00:00Z",
+    "readable_globs": [
+      "src/*.py",
+      "tests/*.py",
+      "README.md",
+      "pyproject.toml"
+    ],
+    "upstream_writes": "none (RENAT never pushes)"
+  },
+  "baseline": {
+    "network": "denied-netns",
+    "oracle1": "0/4",
+    "oracle2": "0/4",
+    "run1": {
+      "duration_ms": 626,
+      "errors": 1,
+      "exit_code": 2,
+      "failing": [
+        "::tests.test_summary"
+      ],
+      "failures": 0,
+      "green": false,
+      "junit_ok": true,
+      "network": "denied-netns",
+      "passed": 0,
+      "skipped": 0,
+      "tests": 1,
+      "timed_out": false
+    },
+    "run2": {
+      "duration_ms": 522,
+      "errors": 1,
+      "exit_code": 2,
+      "failing": [
+        "::tests.test_summary"
+      ],
+      "failures": 0,
+      "green": false,
+      "junit_ok": true,
+      "network": "denied-netns",
+      "passed": 0,
+      "skipped": 0,
+      "tests": 1,
+      "timed_out": false
+    }
+  },
+  "checkpoint": {
+    "duration_ms": 22848,
+    "id": "v23",
+    "listed": true,
+    "mode": "sprite-checkpoint"
+  },
+  "checks": [
+    {
+      "argv_json": "[\"{root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/work/results/baseline-1.xml\"]",
+      "attempt_no": 0,
+      "check_id": "pytest",
+      "duration_ms": 626,
+      "exit_code": 2,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/baseline-1-pytest.log",
+      "log_sha256": "5a946e63485b19cc549cd34808857f1918a3bc00fe402e1a90d0519d00021e86",
+      "phase": "baseline-1",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"weathercli\"]",
+      "attempt_no": 0,
+      "check_id": "oracle",
+      "duration_ms": 870,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/baseline-1-oracle.json",
+      "log_sha256": null,
+      "phase": "baseline-1",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/work/results/baseline-2.xml\"]",
+      "attempt_no": 0,
+      "check_id": "pytest",
+      "duration_ms": 522,
+      "exit_code": 2,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/baseline-2-pytest.log",
+      "log_sha256": "abf7a748021311849c7e95d43097c039a266460051883f59844c9f04cbe56bfb",
+      "phase": "baseline-2",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"weathercli\"]",
+      "attempt_no": 0,
+      "check_id": "oracle",
+      "duration_ms": 22938,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/baseline-2-oracle.json",
+      "log_sha256": null,
+      "phase": "baseline-2",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/work/results/attempt-1.xml\"]",
+      "attempt_no": 1,
+      "check_id": "pytest",
+      "duration_ms": 512,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/attempt-1-pytest.log",
+      "log_sha256": "9af6cfc3ef0740a2353746a78ddda4eecbab6a9730e5be0869ef8c9aa1d96065",
+      "phase": "attempt-1",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"weathercli\"]",
+      "attempt_no": 1,
+      "check_id": "oracle",
+      "duration_ms": 868,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/attempt-1-oracle.json",
+      "log_sha256": null,
+      "phase": "attempt-1",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/work/results/attempt-2.xml\"]",
+      "attempt_no": 2,
+      "check_id": "pytest",
+      "duration_ms": 738,
+      "exit_code": 0,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/attempt-2-pytest.log",
+      "log_sha256": "aa8378c8cd8971daad26a2dbdb22a1c312dc72e9105a0f11039f7dbb2b12a772",
+      "phase": "attempt-2",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"weathercli\"]",
+      "attempt_no": 2,
+      "check_id": "oracle",
+      "duration_ms": 858,
+      "exit_code": 0,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/attempt-2-oracle.json",
+      "log_sha256": null,
+      "phase": "attempt-2",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/verify/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/verify/results/verify.xml\"]",
+      "attempt_no": null,
+      "check_id": "pytest",
+      "duration_ms": 430,
+      "exit_code": 0,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/verify-pytest.log",
+      "log_sha256": "9b79d2ad08b1947d91a197b945e1b605d76a222eac9dd3aec0f445ae8dbcbb60",
+      "phase": "verify",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"weathercli\"]",
+      "attempt_no": null,
+      "check_id": "oracle",
+      "duration_ms": 993,
+      "exit_code": 0,
+      "log_path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/logs/verify-oracle.json",
+      "log_sha256": null,
+      "phase": "verify",
+      "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd"
+    }
+  ],
+  "connector": {
+    "clone_matches_connector_tree": true,
+    "commit_date": "2026-11-26T20:22:56Z",
+    "connection": {
+      "access_policy": {
+        "name_prefix": "renat-agent"
+      },
+      "account": "banks02",
+      "connection_id": "nALw89lXOsUndUi49Ri9tQ",
+      "scopes": "read:org,repo",
+      "source": "gateway-list"
+    },
+    "default_branch": "main",
+    "evidence": true,
+    "license": "MIT",
+    "mode": "gateway",
+    "mutation_probe_rejected": true,
+    "repo_id": 1474489974,
+    "requests": [
+      {
+        "category": "repo-metadata",
+        "mode": "gateway",
+        "ms": 625,
+        "route": "/repos/{owner}/{repo}",
+        "status": 200,
+        "ts": "2026-11-27T15:04:17Z"
+      },
+      {
+        "category": "commit",
+        "mode": "gateway",
+        "ms": 435,
+        "route": "/repos/{owner}/{repo}/commits/1172a8c553fda17806398aed82b22813e75e3ca0",
+        "status": 200,
+        "ts": "2026-11-27T15:04:18Z"
+      },
+      {
+        "category": "commit",
+        "mode": "gateway",
+        "ms": 443,
+        "route": "/repos/{owner}/{repo}/commits/1172a8c553fda17806398aed82b22813e75e3ca0",
+        "status": 200,
+        "ts": "2026-11-27T15:04:18Z"
+      },
+      {
+        "category": "tree",
+        "mode": "gateway",
+        "ms": 454,
+        "route": "/repos/{owner}/{repo}/git/trees",
+        "status": 200,
+        "ts": "2026-11-27T15:04:18Z"
+      }
+    ],
+    "runtime": "SPRITE AGENT renat-agent",
+    "tree_entries": 14
+  },
+  "costs": "unknown (local/self-hosted model; no provider billing observed)",
+  "elapsed_s": 694.4,
+  "environment": {
+    "agent_runtime": "SPRITE AGENT renat-agent",
+    "controller_python": "Python 3.13.5",
+    "executor": {
+      "error": "",
+      "info": {
+        "created": "2026-11-27T12:49:32Z",
+        "id": "sprite-75585792-ebd5-460c-96b8-3a27f3d5668b",
+        "labels": "renat",
+        "name": "renat-worker",
+        "organization": "<redacted-org>",
+        "status": "cold"
+      },
+      "info_exit": 0,
+      "kind": "sprite",
+      "label": "SPRITE WORKER renat-worker",
+      "sprite": "renat-worker"
+    },
+    "git": "git version 2.47.3",
+    "model_runtime": "HYBRID: model inference on the operator/build machine (NOT inside a Sprite)"
+  },
+  "final_patch": {
+    "path": "/workspace/renat/renat-home/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/evidence/attempts/2/candidate.patch",
+    "sha256": "8b6ff00af2b85c69e19f87481b859c29f6ce8926bca31ebef3587d418a97c3ef"
+  },
+  "limitations": [
+    "Passing tests and the black-box oracle verify only the checked behaviour; not security or production readiness.",
+    "Worker isolation relies on Sprite + controls listed; not a complete sandbox."
+  ],
+  "model": {
+    "calls": 2,
+    "model": "renat-coder-14b",
+    "provider": "ollama",
+    "runtime": "HYBRID: model inference on the operator/build machine (NOT inside a Sprite)",
+    "usage": [
+      {
+        "call": 1,
+        "completion_tokens": 224,
+        "ms": 199197,
+        "prompt_tokens": 3423,
+        "runtime": "local",
+        "wall_ms": 199316
+      },
+      {
+        "call": 2,
+        "completion_tokens": 157,
+        "ms": 144776,
+        "prompt_tokens": 3903,
+        "runtime": "local",
+        "wall_ms": 144890
+      }
+    ]
+  },
+  "outcome": "REVIVED",
+  "outcome_reason": "clean verify: 7/7 tests passed, oracle 4/4, no skips, manifest ok",
+  "repository": {
+    "commit_sha": "1172a8c553fda17806398aed82b22813e75e3ca0",
+    "repo": "banks02/renat-demo-weather",
+    "repo_id": "banks02/renat-demo-weather#1474489974",
+    "seeded_fixture": true,
+    "source_url": "https://github.com/banks02/renat-demo-weather"
+  },
+  "reproduce": [
+    "git clone https://github.com/banks02/renat-demo-weather repo && cd repo && git checkout 1172a8c553fda17806398aed82b22813e75e3ca0",
+    "git apply <path-to>/final.patch",
+    "python3 -m venv .venv && .venv/bin/pip install pytest==8.3.4",
+    ".venv/bin/python -m pytest -q"
+  ],
+  "run_id": "3c305f76-b92d-435a-baaa-16670d92b6fd",
+  "source": {
+    "bytes": 6543,
+    "commit_sha": "1172a8c553fda17806398aed82b22813e75e3ca0",
+    "expected_test_functions": 7,
+    "files": 11,
+    "language": "python",
+    "manifest_sha256": "17f6ca43782b4dbab112f1961e42c39b1d0b5dadfb36244c19da9e444689dc6d",
+    "protected": {
+      "pyproject.toml": "e64ba52277ef55a7eabf6363114dc9282ad3626c877e6307378908b38598009a",
+      "requirements-dev.txt": "979ce722361b8537d17af4ff4909fb35a47a0521f0371756544e858759e691f7",
+      "tests/test_summary.py": "78872c0288bdaf902a1bf446f331cdbdd1ef97f3ea710e2d12957ca86f771694",
+      "tests/test_units.py": "2dfbadec283db35ebbfa2b42eaa1536a84cfb737362a01eb0ad03a6c631f9a95"
+    },
+    "repo": "banks02/renat-demo-weather",
+    "source_url": "https://github.com/banks02/renat-demo-weather",
+    "test_files": [
+      "tests/test_summary.py",
+      "tests/test_units.py"
+    ]
+  },
+  "upstream": {
+    "after": {
+      "exit": 0,
+      "kind": "git-ls-remote",
+      "refs_sha256": "fe0316919e853d268e5c1354a00bf0c62e2e85ccc786dbe9aa99538bae464213"
+    },
+    "before": {
+      "exit": 0,
+      "kind": "git-ls-remote",
+      "refs_sha256": "fe0316919e853d268e5c1354a00bf0c62e2e85ccc786dbe9aa99538bae464213"
+    },
+    "unchanged": true
+  },
+  "verification": {
+    "expected_test_functions": 7,
+    "manifest_ok": true,
+    "network": "denied-netns",
+    "oracle": [
+      {
+        "duration_ms": 216,
+        "exit_code": 0,
+        "id": "default-unit",
+        "network": "denied-netns",
+        "passed": true,
+        "reason": "match",
+        "stderr_tail": "",
+        "stdout_sha256": "078a7303c689c57fdd0bb67af3aaa2443277b339eb1465ca4191f0d723a00879"
+      },
+      {
+        "duration_ms": 215,
+        "exit_code": 0,
+        "id": "explicit-celsius",
+        "network": "denied-netns",
+        "passed": true,
+        "reason": "match",
+        "stderr_tail": "",
+        "stdout_sha256": "9f8e9a55a232967b51f4eedf0c0eda79344970f6986d7b8188d6f7b4ae3b5452"
+      },
+      {
+        "duration_ms": 222,
+        "exit_code": 2,
+        "id": "missing-file",
+        "network": "denied-netns",
+        "passed": true,
+        "reason": "match",
+        "stderr_tail": "error: file not found: /home/sprite/renat-worker/runs/3c305f76-b92d-435a-baaa-16670d92b6fd/verify/oracle-inputs/missing-file/does-not-exist.csv\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "duration_ms": 340,
+        "exit_code": 2,
+        "id": "bad-row",
+        "network": "denied-netns",
+        "passed": true,
+        "reason": "match",
+        "stderr_tail": "error: bad reading on line 2\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "patch_applies_cleanly": true,
+    "pytest": {
+      "duration_ms": 430,
+      "errors": 0,
+      "exit_code": 0,
+      "failing": [],
+      "failures": 0,
+      "green": true,
+      "junit_ok": true,
+      "network": "denied-netns",
+      "passed": 7,
+      "skipped": 0,
+      "tests": 7,
+      "timed_out": false
+    },
+    "slot": "runs/3c305f76-b92d-435a-baaa-16670d92b6fd/verify",
+    "worker_drift": []
+  }
+}

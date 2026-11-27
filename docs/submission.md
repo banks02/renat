@@ -9,9 +9,10 @@ Social post (adapt to the actual result): "i built an ai that digs through my gi
 dead projects back to life. it reads the code, attempts repairs inside a sprite, and gives me proof of what
 actually works. @flydotio #hacksgiving"
 
-## Final drafts (2026-11-27, matching the verified evidence)
-X post (279 chars):
-"I built RENAT: an agent that revives broken repos on @flydotio Sprites. It reads GitHub via the Sprites connector, runs code in a sealed Sprite, undoes failed fixes with real checkpoints, and only says REVIVED after clean tests pass. #hacksgiving https://github.com/banks02/renat"
+## Final drafts (2026-11-28, after the independent re-audit; supersede all drafts above)
+
+X post (272 chars):
+"RENAT, my #hacksgiving agent, revives broken repos in @flydotio Sprites. Its loop, GitHub connector reads and a 14B model run in one Sprite; code runs in a sealed second Sprite and failed fixes roll back from checkpoints. Seeded demo repo. https://github.com/banks02/renat"
 
 Submission description:
-"RENAT is a personal agent that finds a broken GitHub project through the Sprites GitHub connector, reproduces the failure inside a network-locked Fly.io Sprite, and tries small repairs, undoing each failed attempt with a real Sprite checkpoint restore. It hands back a reviewable patch only after independent clean verification (original tests plus a hidden black-box check) and never pushes to the repo. In the demo, model inference runs on a separate build machine (HYBRID)."
+"RENAT is a personal agent that revives broken GitHub projects inside Fly.io Sprites. Its whole loop runs in one Sprite: the controller, planner and verdicts, reads through the Sprites GitHub connector, and a local 14B open model (Qwen2.5-Coder, IQ3_XS on Ollama, CPU only). The project's code runs in a second, network-locked Sprite with no credentials. RENAT reproduces the failure twice, tries small bounded repairs, and undoes each failed attempt by restoring a real Sprite checkpoint. It reports REVIVED only after a clean independent verification: the original tests with no skips, plus a hidden black-box check whose inputs and expected outputs the model never sees. It hands back a reviewable patch and never pushes. The Sprites login stays on the operator's machine, which acts only as a credential broker for an allowlist of worker operations. Honest limits: the demo targets are seeded fixtures, and in-Sprite inference is slow (~16 min per recovery). On a second seeded fixture RENAT did not recover: its first, unseen try fixed 1 of 3 defects, and a retry after a policy fix reached 2 of 3."

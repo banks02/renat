@@ -15,8 +15,7 @@ from renat.controller import Controller
 from renat.model_adapter import BudgetExhausted
 from renat.sprite_adapter import LocalExecutor
 
-FIXTURE = Path("/workspace/renat-fixtures/renat-demo-weather")
-pytestmark = pytest.mark.skipif(not FIXTURE.exists(), reason="seeded fixture repo not present")
+from renat.fixture import materialize
 
 IMPORT_FIX = {"path": "src/weathercli/summary.py",
               "old_text": "from weathercli.units import celsius_to_fahrenheit, convert",
@@ -61,8 +60,7 @@ def git(cwd, *a):
 @pytest.fixture
 def env(tmp_path):
     repo = tmp_path / "fixture"
-    shutil.copytree(FIXTURE, repo)
-    sha = git(repo, "rev-parse", "HEAD")
+    sha = materialize(repo)   # bundled fixtures/ copy rebuilt at the pinned SHA: runs on a fresh clone
     s = Settings()
     s.home = tmp_path / "home"
 

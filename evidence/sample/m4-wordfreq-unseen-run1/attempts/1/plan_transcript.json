@@ -1,0 +1,19 @@
+[
+  {
+    "call": 1,
+    "error": "prohibited pattern in new code (dynamic code execution): WORD = re.compile(r\"[a-zA-Z]+(?:'[a-zA-Z]+)*\")",
+    "kind": "policy_rejected",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The `top` function in `src/wordfreq/count.py` returns one less element than expected because it uses `n - 1` instead of `n` in the slicing operation.\",\n      \"evidence_ids\": [\"ev-0002\"]\n    },\n    {\n      \"claim\": \"The `tokenize` function in `src/wordfreq/count.py` does not handle case insensitivity correctly, resulting in different tokens for uppercase and lowercase letters.\",\n      \"evidence_ids\": [\"ev-0002\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"return ranked[: n - 1]\",\n      \"new_text\": \"return ranked[:n]\"\n    },\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"WORD = re.compile(r\\\"[a-z]+(?:'[a-z]+)*\\\")\",\n      \"new_text\": \"WORD = re.compile(r\\\"[a-zA-Z]+(?:'[a-zA-Z]+)*\\\")\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"The change to `top` function might affect other parts of the code that rely on the previous behavior.\"]\n}"
+  },
+  {
+    "call": 2,
+    "error": "prohibited pattern in new code (dynamic code execution): WORD = re.compile(r\"[a-zA-Z]+(?:'[a-zA-Z]+)*\")",
+    "kind": "policy_rejected",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The test `test_missing_file_exits_2` expects the error message to contain 'error: cannot read', but the actual error message is 'FileNotFoundError: [Errno 2] No such file or directory'.\",\n      \"evidence_ids\": [\"ev-0002\"]\n    },\n    {\n      \"claim\": \"The test `test_top_cli` expects the output to be 'a 2\\nb 1\\n', but the actual output is 'a 2\\n'.\",\n      \"evidence_ids\": [\"ev-0002\"]\n    },\n    {\n      \"claim\": \"The test `test_tokenize_is_case_insensitive` fails because the tokenization does not handle case insensitivity correctly.\",\n      \"evidence_ids\": [\"ev-0002\"]\n    },\n    {\n      \"claim\": \"The test `test_top_orders_by_count_then_word` fails because the `top` function does not return the correct number of top words.\",\n      \"evidence_ids\": [\"ev-0002\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/__main__.py\",\n      \"old_text\": \"print(f\\\"error: cannot read {a.file}\\\", file=sys.stderr)\",\n      \"new_text\": \"print(f\\\"error: cannot read {a.file}\\\", file=sys.stderr)\\n        return 2\"\n    },\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"return ranked[: n - 1]\",\n      \"new_text\": \"return ranked[:n]\"\n    },\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"WORD = re.compile(r\\\"[a-z]+(?:'[a-z]+)*\\\")\",\n      \"new_text\": \"WORD = re.compile(r\\\"[a-zA-Z]+(?:'[a-zA-Z]+)*\\\")\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"Changing the error message might break other tests that expect the original message.\"]\n}"
+  },
+  {
+    "call": 3,
+    "kind": "propose",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The function `top` in `src/wordfreq/count.py` returns one less element than expected because of an off-by-one error in slicing.\",\n      \"evidence_ids\": [\"ev-0002\", \"ev-0004\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"return ranked[: n - 1]\",\n      \"new_text\": \"return ranked[:n]\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"Modifies the behavior of the `top` function, which could affect other parts of the application.\"]\n}"
+  }
+]

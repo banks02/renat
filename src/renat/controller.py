@@ -6,6 +6,9 @@ controller-side comparisons: junit counts, frozen black-box oracle expectations,
 from __future__ import annotations
 
 import json
+import os
+import re
+import socket
 import shutil
 import subprocess
 import time
@@ -50,6 +53,9 @@ def load_approval(path: Path) -> dict:
         raise ValueError("approval manifest expired; renew approval")
     a.setdefault("readable_globs", list(a["editable_globs"]) + ["tests/*.py", "README.md", "pyproject.toml"])
     a.setdefault("connector", {"mode": "none"})
+    u = a["source_url"]
+    if "://" not in u and not u.startswith("git@") and not Path(u).is_absolute():
+        a["source_url"] = str(PROJECT_ROOT / u)   # repo-relative local fixture path (see `renat fixture`)
     return a
 
 
@@ -130,14 +136,22 @@ class Controller:
     def run(self, approval_path: Path) -> dict:
         approval = load_approval(approval_path)
         holder = self.store.lock_holder()
+        # Startup reconcile: with one run at a time, a non-terminal run that does not hold the lock, or whose
+        # recorded controller PID on this host is gone, was left behind by a crashed controller.
+        self.store.reconcile_stale(alive=lambda rid: rid == holder and self._controller_alive(rid))
+        holder = self.store.lock_holder()
         if holder:
             raise StateError(f"a run is already active ({holder}); one run at a time")
         oracle = profiles.load_oracle((PROJECT_ROOT / approval["oracle"]).resolve())
         run_id = self.store.create_run(approval["repo"], approval["commit_sha"], self.b.as_dict())
         self.store.acquire_lock(run_id)
         run_dir = self.s.runs_dir / run_id
+        run_dir.mkdir(parents=True, exist_ok=True)
+        (run_dir / "controller.pid").write_text(f"{os.getpid()} {socket.gethostname()}\n")
         ctx = RunContext(run_id, approval, EvidenceDir(run_dir / "evidence"), run_dir, time.monotonic())
         ctx.ev.write_json("approval.json", approval)
+        if hasattr(self.model, "prompt_dir"):   # audit M5: save every prompt exactly as the model saw it
+            self.model.prompt_dir = run_dir / "evidence" / "prompts"
         status, reason = "NOT_RECOVERED", ""
         try:
             status, reason = self._run(ctx, oracle)
@@ -152,6 +166,9 @@ class Controller:
             self._terminal(ctx, status, reason)
         except KeyboardInterrupt:
             status, reason = "CANCELLED", "interrupted on controller; worker state must be reconciled"
+            self._terminal(ctx, status, reason)
+        except Exception as e:  # noqa: BLE001  (audit m: an unexpected crash must still end in a terminal state)
+            status, reason = "BLOCKED_INFRA", f"unexpected controller error {type(e).__name__}: {e}"
             self._terminal(ctx, status, reason)
         finally:
             self.store.release_lock(run_id)
@@ -439,13 +456,33 @@ class Controller:
                            env={"PATH": "/usr/bin:/bin", "GIT_TERMINAL_PROMPT": "0", "HOME": "/nonexistent"})
         return {"kind": "git-ls-remote", "exit": r.returncode, "refs_sha256": sha256_bytes(r.stdout.encode())}
 
+    def _controller_alive(self, run_id: str) -> bool:
+        f = self.s.runs_dir / run_id / "controller.pid"
+        try:
+            pid, host = f.read_text().split()
+        except (OSError, ValueError):
+            return True   # no record (older run): assume alive; `renat cancel` / manual reconcile applies
+        if host != socket.gethostname():
+            return True   # cannot judge a controller on another host
+        try:
+            os.kill(int(pid), 0)
+            return int(pid) != os.getpid()
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+
     @staticmethod
     def _oracle_summary_for_model(orc) -> str:
-        lines = [f"Hidden black-box CLI check: {orc.passed}/{orc.total} cases passed. Inputs and expected outputs "
-                 "are withheld. Observed failure excerpts:"]
-        for c in orc.cases:
+        """What the model may see of the hidden oracle: pass count, opaque case numbers, exit codes and a
+        redacted stderr tail with every oracle input path removed. Case names, inputs, arguments and
+        expected outputs are withheld from the model (spec section 10)."""
+        lines = [f"Hidden black-box CLI check: {orc.passed}/{orc.total} cases passed. Case names, inputs, "
+                 "arguments and expected outputs are withheld from the model. Observed failure excerpts:"]
+        for i, c in enumerate(orc.cases, 1):
             if not c["passed"]:
-                lines.append(f"- case {c['id']}: exit={c['exit_code']}; stderr tail:\n{redact(c['stderr_tail'][-400:])}")
+                tail = _strip_oracle_paths(redact(c["stderr_tail"][-400:]))
+                lines.append(f"- case {c.get('n', i)}: exit={c['exit_code']}; stderr tail:\n{tail}")
         return "\n".join(lines)
 
     def _checkpoint(self, ctx) -> dict:
@@ -534,3 +571,10 @@ class Controller:
         from .report import build_report
         rep = build_report(self, ctx, status, reason)
         return rep
+
+
+_ORACLE_PATH = re.compile(r"[^\s'\"():,]*oracle-inputs/[^\s'\"():,]*")
+
+
+def _strip_oracle_paths(text: str) -> str:
+    return _ORACLE_PATH.sub("<hidden-oracle-input>", text)

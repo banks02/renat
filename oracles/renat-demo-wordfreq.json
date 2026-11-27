@@ -1,0 +1,19 @@
+{
+  "description": "Frozen black-box acceptance for seeded fixture #2 (renat-demo-wordfreq). Owned by the RENAT controller; never copied into the target worktree or shown to the model. Expectations derive from the fixture README contract (case-insensitive words, count desc then alphabetical, default N=3, exit 2 on input errors).",
+  "env": {"PYTHONPATH": "src"},
+  "argv_prefix": ["{python}", "-m", "wordfreq"],
+  "cases": [
+    {"id": "default-n", "files": {"in.txt": "The cat sat. The CAT ran; a dog ran!\n"},
+     "args": ["top", "{inputs}/in.txt"], "expect_exit": 0,
+     "expect_stdout": "cat 2\nran 2\nthe 2"},
+    {"id": "n-larger-than-vocab", "files": {"in.txt": "Don't panic. don't PANIC, ok\n"},
+     "args": ["top", "{inputs}/in.txt", "--n", "10"], "expect_exit": 0,
+     "expect_stdout": "don't 2\npanic 2\nok 1"},
+    {"id": "missing-file", "files": {},
+     "args": ["top", "{inputs}/absent.txt"], "expect_exit": 2,
+     "expect_stderr_contains": "error: cannot read"},
+    {"id": "bad-n", "files": {"in.txt": "a b\n"},
+     "args": ["top", "{inputs}/in.txt", "--n", "0"], "expect_exit": 2,
+     "expect_stderr_contains": "error: --n must be positive"}
+  ]
+}

@@ -1,0 +1,24 @@
+diff --git a/src/weathercli/config.py b/src/weathercli/config.py
+--- a/src/weathercli/config.py
++++ b/src/weathercli/config.py
+@@ -1,7 +1,7 @@
+ """Default configuration for weathercli."""
+ 
+ # Unit used when --unit is not given on the command line.
+-DEFAULT_UNIT = "farenheit"
++DEFAULT_UNIT = "fahrenheit"
+ 
+ # Number of decimal places shown in the summary line.
+ DECIMALS = 1
+diff --git a/src/weathercli/summary.py b/src/weathercli/summary.py
+--- a/src/weathercli/summary.py
++++ b/src/weathercli/summary.py
+@@ -2,7 +2,7 @@
+ import csv
+ 
+ from weathercli.config import DECIMALS, DEFAULT_UNIT
+-from weathercli.units import celsius_to_fahrenheit, convert  # noqa: F401
++from weathercli.units import c_to_f, convert  # noqa: F401
+ 
+ 
+ class InputError(Exception):

@@ -1,0 +1,516 @@
+{
+  "approved_commands": {
+    "deps": "pip install --no-index --find-links wheelhouse --require-hashes -r wheelhouse.lock",
+    "oracle": "frozen argv from oracle file; expected outputs stay in controller",
+    "pytest": "<slot>/venv/bin/python -m pytest -q -p no:cacheprovider -rfEsxX --junitxml=<slot>/results/<phase>.xml (cwd <slot>/tree)"
+  },
+  "artifacts": [
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/baseline-1-pytest.log",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+      "sha256": "b8f2bc66c59f340ee2f73246583eaf1ac85b6ddde973849832ce49451658b1d2",
+      "verified": true
+    },
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/baseline-2-pytest.log",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+      "sha256": "4f8874413e5be8e53e3ecc97ecaddcd93fa85de54d4372c88b9d46af42c0c864",
+      "verified": true
+    },
+    {
+      "kind": "patch",
+      "path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/attempts/1/candidate.patch",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+      "sha256": "9924c5086169c08bdf432b54efe87738557cf059259377d04f09716ab594843c",
+      "verified": true
+    },
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-1-pytest.log",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+      "sha256": "c88a4654a9ec958b578ab13ae599907b097e6673d8cf3a95629c0bcbcf4aae0b",
+      "verified": true
+    },
+    {
+      "kind": "patch",
+      "path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/attempts/2/candidate.patch",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+      "sha256": "935e9940324ba011e26b303ffe097b4e763dc9b8cff0d7753e0c77dc58753181",
+      "verified": true
+    },
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-2-pytest.log",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+      "sha256": "1855b069f0d170cc056bc5be9819a2febff3b8b5696a0269a33dd2b28014012c",
+      "verified": true
+    },
+    {
+      "kind": "patch",
+      "path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/attempts/3/candidate.patch",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+      "sha256": "ddf01c2f01afa36e4ce6f44aec1412e1625eecc9f2dd7a0870b0c7f0fa8f6f6f",
+      "verified": true
+    },
+    {
+      "kind": "log",
+      "path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-3-pytest.log",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+      "sha256": "9d4434154b8b1f832fe9e07e5f08c0e9a9b22ab3ea6114ec06a4db42572b469f",
+      "verified": true
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "diagnosis": [
+        {
+          "claim": "The `top` function in `src/wordfreq/count.py` returns one less item than expected because it uses `n - 1` instead of `n` in the slicing operation.",
+          "evidence_ids": [
+            "ev-0002"
+          ]
+        },
+        {
+          "claim": "The `tokenize` function in `src/wordfreq/count.py` does not handle case insensitivity correctly, resulting in different tokens for the same word in different cases.",
+          "evidence_ids": [
+            "ev-0002"
+          ]
+        }
+      ],
+      "files_changed": [
+        "src/wordfreq/count.py"
+      ],
+      "model_calls": 1,
+      "oracle": "1/4",
+      "patch_sha256": "9924c5086169c08bdf432b54efe87738557cf059259377d04f09716ab594843c",
+      "plan_outcome": "proposal",
+      "progress_kept_as_base": true,
+      "pytest": {
+        "duration_ms": 166,
+        "errors": 0,
+        "exit_code": 1,
+        "failing": [
+          "tests.test_cli::test_missing_file_exits_2",
+          "tests.test_count::test_tokenize_is_case_insensitive"
+        ],
+        "failures": 2,
+        "green": false,
+        "junit_ok": true,
+        "network": "denied-netns",
+        "passed": 4,
+        "skipped": 0,
+        "tests": 6,
+        "timed_out": false
+      },
+      "rejected_proposals_not_executed": [],
+      "risks": [
+        "The change to `top` function might affect other parts of the code that rely on the previous behavior."
+      ],
+      "rollback": {
+        "duration_ms": 2203,
+        "manifest_matches": true,
+        "mode": "WORKTREE_RESET_FALLBACK",
+        "problems": [],
+        "sentinel_absent": true
+      },
+      "worker_drift": []
+    },
+    {
+      "attempt": 2,
+      "diagnosis": [
+        {
+          "claim": "The `test_tokenize_is_case_insensitive` test fails because the `tokenize` function does not convert words to lowercase.",
+          "evidence_ids": [
+            "ev-0011",
+            "ev-0018"
+          ]
+        }
+      ],
+      "files_changed": [
+        "src/wordfreq/count.py"
+      ],
+      "model_calls": 2,
+      "oracle": "3/4",
+      "patch_sha256": "935e9940324ba011e26b303ffe097b4e763dc9b8cff0d7753e0c77dc58753181",
+      "plan_outcome": "proposal",
+      "progress_kept_as_base": true,
+      "pytest": {
+        "duration_ms": 144,
+        "errors": 0,
+        "exit_code": 1,
+        "failing": [
+          "tests.test_cli::test_missing_file_exits_2"
+        ],
+        "failures": 1,
+        "green": false,
+        "junit_ok": true,
+        "network": "denied-netns",
+        "passed": 5,
+        "skipped": 0,
+        "tests": 6,
+        "timed_out": false
+      },
+      "rejected_proposals_not_executed": [
+        {
+          "call": 1,
+          "error": "old_text not found in src/wordfreq/count.py",
+          "kind": "policy_rejected"
+        }
+      ],
+      "risks": [
+        "Modifying the `tokenize` function may affect other parts of the code that rely on case-sensitive tokenization."
+      ],
+      "rollback": {
+        "duration_ms": 2075,
+        "manifest_matches": true,
+        "mode": "WORKTREE_RESET_FALLBACK",
+        "problems": [],
+        "sentinel_absent": true
+      },
+      "worker_drift": []
+    },
+    {
+      "attempt": 3,
+      "diagnosis": [
+        {
+          "claim": "The test `test_missing_file_exits_2` fails because the `main` function does not handle the `FileNotFoundError` exception when the file does not exist. The test expects the function to return 2 and print an error message, but the function currently raises a `FileNotFoundError`.",
+          "evidence_ids": [
+            "ev-0021"
+          ]
+        }
+      ],
+      "files_changed": [
+        "src/wordfreq/__main__.py",
+        "src/wordfreq/count.py"
+      ],
+      "model_calls": 1,
+      "oracle": "0/4",
+      "patch_sha256": "ddf01c2f01afa36e4ce6f44aec1412e1625eecc9f2dd7a0870b0c7f0fa8f6f6f",
+      "plan_outcome": "proposal",
+      "progress_kept_as_base": false,
+      "pytest": {
+        "duration_ms": 212,
+        "errors": 1,
+        "exit_code": 2,
+        "failing": [
+          "::tests.test_cli"
+        ],
+        "failures": 0,
+        "green": false,
+        "junit_ok": true,
+        "network": "denied-netns",
+        "passed": 0,
+        "skipped": 0,
+        "tests": 1,
+        "timed_out": false
+      },
+      "rejected_proposals_not_executed": [],
+      "risks": [
+        "The change modifies the error handling in the `main` function, which could have unintended side effects if not thoroughly tested."
+      ],
+      "rollback": {
+        "duration_ms": 2076,
+        "manifest_matches": true,
+        "mode": "WORKTREE_RESET_FALLBACK",
+        "problems": [],
+        "sentinel_absent": true
+      },
+      "worker_drift": []
+    }
+  ],
+  "authorization": {
+    "approved_by": "operator (local dev run of the seeded fixture; no GitHub, no Sprite)",
+    "editable_globs": [
+      "src/wordfreq/*.py"
+    ],
+    "expires_at": "2026-11-30T08:00:00Z",
+    "readable_globs": [
+      "src/wordfreq/*.py",
+      "tests/*.py",
+      "README.md",
+      "pyproject.toml"
+    ],
+    "upstream_writes": "none (RENAT never pushes)"
+  },
+  "baseline": {
+    "network": "denied-netns",
+    "oracle1": "1/4",
+    "oracle2": "1/4",
+    "run1": {
+      "duration_ms": 171,
+      "errors": 0,
+      "exit_code": 1,
+      "failing": [
+        "tests.test_cli::test_missing_file_exits_2",
+        "tests.test_cli::test_top_cli",
+        "tests.test_count::test_tokenize_is_case_insensitive",
+        "tests.test_count::test_top_orders_by_count_then_word"
+      ],
+      "failures": 4,
+      "green": false,
+      "junit_ok": true,
+      "network": "denied-netns",
+      "passed": 2,
+      "skipped": 0,
+      "tests": 6,
+      "timed_out": false
+    },
+    "run2": {
+      "duration_ms": 158,
+      "errors": 0,
+      "exit_code": 1,
+      "failing": [
+        "tests.test_cli::test_missing_file_exits_2",
+        "tests.test_cli::test_top_cli",
+        "tests.test_count::test_tokenize_is_case_insensitive",
+        "tests.test_count::test_top_orders_by_count_then_word"
+      ],
+      "failures": 4,
+      "green": false,
+      "junit_ok": true,
+      "network": "denied-netns",
+      "passed": 2,
+      "skipped": 0,
+      "tests": 6,
+      "timed_out": false
+    }
+  },
+  "checkpoint": {
+    "id": null,
+    "mode": "WORKTREE_RESET_FALLBACK",
+    "note": "Not a Sprite checkpoint. Rollback = delete worker slot, re-push pristine pinned tree, rebuild venv, verify manifest hashes.",
+    "reason": "local executor has no checkpoints; use labelled WORKTREE_RESET fallback"
+  },
+  "checks": [
+    {
+      "argv_json": "[\"{root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/results/baseline-1.xml\"]",
+      "attempt_no": 0,
+      "check_id": "pytest",
+      "duration_ms": 171,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/baseline-1-pytest.log",
+      "log_sha256": "b8f2bc66c59f340ee2f73246583eaf1ac85b6ddde973849832ce49451658b1d2",
+      "phase": "baseline-1",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"wordfreq\"]",
+      "attempt_no": 0,
+      "check_id": "oracle",
+      "duration_ms": 123,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/baseline-1-oracle.json",
+      "log_sha256": null,
+      "phase": "baseline-1",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/results/baseline-2.xml\"]",
+      "attempt_no": 0,
+      "check_id": "pytest",
+      "duration_ms": 158,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/baseline-2-pytest.log",
+      "log_sha256": "4f8874413e5be8e53e3ecc97ecaddcd93fa85de54d4372c88b9d46af42c0c864",
+      "phase": "baseline-2",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"wordfreq\"]",
+      "attempt_no": 0,
+      "check_id": "oracle",
+      "duration_ms": 106,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/baseline-2-oracle.json",
+      "log_sha256": null,
+      "phase": "baseline-2",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/results/attempt-1.xml\"]",
+      "attempt_no": 1,
+      "check_id": "pytest",
+      "duration_ms": 166,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-1-pytest.log",
+      "log_sha256": "c88a4654a9ec958b578ab13ae599907b097e6673d8cf3a95629c0bcbcf4aae0b",
+      "phase": "attempt-1",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"wordfreq\"]",
+      "attempt_no": 1,
+      "check_id": "oracle",
+      "duration_ms": 97,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-1-oracle.json",
+      "log_sha256": null,
+      "phase": "attempt-1",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/results/attempt-2.xml\"]",
+      "attempt_no": 2,
+      "check_id": "pytest",
+      "duration_ms": 144,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-2-pytest.log",
+      "log_sha256": "1855b069f0d170cc056bc5be9819a2febff3b8b5696a0269a33dd2b28014012c",
+      "phase": "attempt-2",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"wordfreq\"]",
+      "attempt_no": 2,
+      "check_id": "oracle",
+      "duration_ms": 89,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-2-oracle.json",
+      "log_sha256": null,
+      "phase": "attempt-2",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/venv/bin/python\", \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"-rfEsxX\", \"--junitxml={root}/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/work/results/attempt-3.xml\"]",
+      "attempt_no": 3,
+      "check_id": "pytest",
+      "duration_ms": 212,
+      "exit_code": 2,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-3-pytest.log",
+      "log_sha256": "9d4434154b8b1f832fe9e07e5f08c0e9a9b22ab3ea6114ec06a4db42572b469f",
+      "phase": "attempt-3",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    },
+    {
+      "argv_json": "[\"{python}\", \"-m\", \"wordfreq\"]",
+      "attempt_no": 3,
+      "check_id": "oracle",
+      "duration_ms": 74,
+      "exit_code": 1,
+      "log_path": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/logs/attempt-3-oracle.json",
+      "log_sha256": null,
+      "phase": "attempt-3",
+      "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4"
+    }
+  ],
+  "connector": {
+    "evidence": false,
+    "mode": "none"
+  },
+  "costs": "unknown (local/self-hosted model; no provider billing observed)",
+  "elapsed_s": 572.8,
+  "environment": {
+    "agent_runtime": "LOCAL AGENT RUNTIME (development only; not the Sprite-hosted agent)",
+    "controller_python": "Python 3.13.5",
+    "executor": {
+      "kind": "local",
+      "label": "LOCAL DEV WORKER (not a Sprite; development evidence only)",
+      "netns": true,
+      "root": "/workspace/renat/renat-home/local-worker"
+    },
+    "git": "git version 2.47.3",
+    "model_runtime": "LOCAL AGENT RUNTIME (development only; not the Sprite-hosted agent)"
+  },
+  "final_patch": null,
+  "limitations": [
+    "Passing tests and the black-box oracle verify only the checked behaviour; not security or production readiness.",
+    "Local executor runs are development evidence only, not proof of the deployed Sprite flow."
+  ],
+  "model": {
+    "calls": 4,
+    "model": "renat-coder-14b",
+    "overrides": {},
+    "provider": "ollama",
+    "runtime": "LOCAL AGENT RUNTIME (development only; not the Sprite-hosted agent)",
+    "usage": [
+      {
+        "call": 1,
+        "completion_tokens": 297,
+        "eval_ms": 74247,
+        "load_ms": 9612,
+        "ms": 130857,
+        "num_ctx": 8192,
+        "prompt_eval_ms": 46969,
+        "prompt_tokens": 2647,
+        "runtime": "local",
+        "wall_ms": 130939
+      },
+      {
+        "call": 2,
+        "completion_tokens": 367,
+        "eval_ms": 180164,
+        "load_ms": 1,
+        "ms": 234821,
+        "num_ctx": 8192,
+        "prompt_eval_ms": 54272,
+        "prompt_tokens": 3364,
+        "runtime": "local",
+        "wall_ms": 234934
+      },
+      {
+        "call": 3,
+        "completion_tokens": 173,
+        "eval_ms": 55495,
+        "load_ms": 4,
+        "ms": 62847,
+        "num_ctx": 8192,
+        "prompt_eval_ms": 7289,
+        "prompt_tokens": 3557,
+        "runtime": "local",
+        "wall_ms": 62922
+      },
+      {
+        "call": 4,
+        "completion_tokens": 252,
+        "eval_ms": 65232,
+        "load_ms": 2,
+        "ms": 133667,
+        "num_ctx": 8192,
+        "prompt_eval_ms": 67437,
+        "prompt_tokens": 4134,
+        "runtime": "local",
+        "wall_ms": 133726
+      }
+    ]
+  },
+  "outcome": "NOT_RECOVERED",
+  "outcome_reason": "no verified fix within 3 attempts",
+  "repository": {
+    "commit_sha": "1169a7ca43b1096bbf6a5c31045f5fbabb3a57f5",
+    "repo": "local/renat-demo-wordfreq",
+    "repo_id": "local/renat-demo-wordfreq",
+    "seeded_fixture": true,
+    "source_url": "/workspace/renat/renat-home/fixtures/renat-demo-wordfreq"
+  },
+  "reproduce": [
+    "git clone /workspace/renat/renat-home/fixtures/renat-demo-wordfreq repo && cd repo && git checkout 1169a7ca43b1096bbf6a5c31045f5fbabb3a57f5",
+    "git apply <path-to>/final.patch",
+    "python3 -m venv .venv && .venv/bin/pip install pytest==8.3.4",
+    ".venv/bin/python -m pytest -q"
+  ],
+  "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+  "source": {
+    "bytes": 3865,
+    "commit_sha": "1169a7ca43b1096bbf6a5c31045f5fbabb3a57f5",
+    "expected_test_functions": 6,
+    "files": 9,
+    "language": "python",
+    "manifest_sha256": "d3966b4ce4f78c97d5b3cb2da998a8569c2ea47465623cd73382439b2c4ad783",
+    "protected": {
+      "pyproject.toml": "0edfb498d1aee218eb66f078b246e43fde0ad94b3f6c6b2eb1e1f234f4bd82fc",
+      "requirements-dev.txt": "979ce722361b8537d17af4ff4909fb35a47a0521f0371756544e858759e691f7",
+      "tests/test_cli.py": "836c80aefb103ec6db7c546c6f6e63df02a17905516fd2d1373bcbc00d221f55",
+      "tests/test_count.py": "f5e728378034e38059d097855fdf31fe353ea1e6258d76af3bc1e2f6e0763eba"
+    },
+    "repo": "local/renat-demo-wordfreq",
+    "source_url": "/workspace/renat/renat-home/fixtures/renat-demo-wordfreq",
+    "test_files": [
+      "tests/test_cli.py",
+      "tests/test_count.py"
+    ]
+  },
+  "upstream": "not checked (run did not reach verification)",
+  "verification": "not reached"
+}

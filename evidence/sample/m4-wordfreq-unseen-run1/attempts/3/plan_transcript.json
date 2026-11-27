@@ -1,0 +1,26 @@
+[
+  {
+    "call": 1,
+    "error": "patch is identical to failed attempt 2",
+    "kind": "policy_rejected",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The `tokenize` function in `src/wordfreq/count.py` does not handle case insensitivity correctly, causing the test `test_tokenize_is_case_insensitive` to fail.\",\n      \"evidence_ids\": [\"ev-0021\", \"ev-0028\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"return WORD.findall(text)\",\n      \"new_text\": \"return [word.lower() for word in WORD.findall(text)]\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"Modifying the `tokenize` function may affect other parts of the code that rely on the original case-sensitive behavior.\"]\n}"
+  },
+  {
+    "call": 2,
+    "error": "prohibited pattern in new code (dynamic code execution): WORD = re.compile(r\"[a-z]+(?:'[a-z]+)*\", re.IGNORECASE)",
+    "kind": "policy_rejected",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The test `test_tokenize_is_case_insensitive` fails because the `tokenize` function does not handle case insensitivity correctly. The regex pattern does not match words in a case-insensitive manner.\",\n      \"evidence_ids\": [\"ev-0021\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"WORD = re.compile(r\\\"[a-z]+(?:'[a-z]+)*\\\")\",\n      \"new_text\": \"WORD = re.compile(r\\\"[a-z]+(?:'[a-z]+)*\\\", re.IGNORECASE)\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"Modifying the regex pattern might affect other parts of the code that rely on case-sensitive word matching.\"]\n}"
+  },
+  {
+    "call": 3,
+    "error": "patch is identical to failed attempt 2",
+    "kind": "policy_rejected",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The test `test_tokenize_is_case_insensitive` fails because the `tokenize` function does not handle case insensitivity correctly.\",\n      \"evidence_ids\": [\"ev-0021\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"return WORD.findall(text)\",\n      \"new_text\": \"return [word.lower() for word in WORD.findall(text)]\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"Changing the tokenizer may affect other parts of the code that rely on the original case-sensitive behavior.\"]\n}"
+  },
+  {
+    "call": 4,
+    "error": "patch is identical to failed attempt 2",
+    "kind": "policy_rejected",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The test 'test_tokenize_is_case_insensitive' fails because the 'tokenize' function does not convert words to lowercase.\",\n      \"evidence_ids\": [\"ev-0021\", \"ev-0023\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/wordfreq/count.py\",\n      \"old_text\": \"return WORD.findall(text)\",\n      \"new_text\": \"return [word.lower() for word in WORD.findall(text)]\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"The change might affect other parts of the code that rely on the original case of words.\"]\n}"
+  }
+]

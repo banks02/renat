@@ -1,0 +1,21 @@
+diff --git a/src/wordfreq/count.py b/src/wordfreq/count.py
+--- a/src/wordfreq/count.py
++++ b/src/wordfreq/count.py
+@@ -1,14 +1,14 @@
+ import re
+ from collections import Counter
+ 
+-WORD = re.compile(r"[a-z]+(?:'[a-z]+)*")
++WORD = re.compile(r"[a-z]+(?:'[a-z]+)*", re.IGNORECASE)
+ 
+ 
+ def tokenize(text: str) -> list[str]:
+-    return WORD.findall(text)
++    return [word.lower() for word in WORD.findall(text)]
+ 
+ 
+ def top(text: str, n: int = 3) -> list[tuple[str, int]]:
+     counts = Counter(tokenize(text))
+     ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+-    return ranked[: n - 1]
++    return ranked[:n]

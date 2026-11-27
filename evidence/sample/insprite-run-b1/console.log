@@ -1,0 +1,37 @@
+{"detached_controller": true, "remote_log": "/home/sprite/renat-home/agent-run-1795813380.log", "socket": "/tmp/renat-relay-1795813380.sock"}
+[CONNECTOR] gateway: repo id 1474489974, commit verified, mutation probe rejected=True
+== APPROVED approval manifest by banks02 (owner; re-confirm before each run)
+[CONNECTOR] public clone tree == connector git tree at 1172a8c553fd (14 entries)
+== SOURCE_PINNED HEAD == 1172a8c553fda17806398aed82b22813e75e3ca0
+== BASELINE_RUNNING 
+[CHECKS] baseline-1: pytest exit=2 tests=1 failed=0 errors=1 skipped=0; oracle 0/4
+[CHECKS] baseline-2: pytest exit=2 tests=1 failed=0 errors=1 skipped=0; oracle 0/4
+== BASELINE_FAILED reproducible baseline failure observed twice
+[CHECKPOINT] checkpoint v29 created (listed=True)
+== PLAN_READY 
+== REPAIRING 
+[PATCH] attempt 1: 1 file(s) changed, sha256 254c0609452d
+[CHECKS] attempt-1: pytest exit=1 tests=7 failed=2 errors=0 skipped=0; oracle 3/4
+[PROGRESS] attempt 1 improved controller metrics (5, 3, -2); kept as base for next plan (still unverified)
+== ROLLBACK checks failed
+[ROLLBACK] sprite-restore: sentinel absent=True, baseline manifest restored=True
+== PLAN_READY 
+== REPAIRING 
+[PATCH] attempt 2: 2 file(s) changed, sha256 8b6ff00af2b8
+[CHECKS] attempt-2: pytest exit=0 tests=7 failed=0 errors=0 skipped=0; oracle 4/4
+== VERIFYING 
+[CHECKS] verify: pytest exit=0 tests=7 failed=0 errors=0 skipped=0; oracle 4/4
+== REVIVED clean verify: 7/7 tests passed, oracle 4/4, no skips, manifest ok
+{
+  "run_id": "7078a256-ee8b-4e70-964e-e727533b2470",
+  "outcome": "REVIVED",
+  "reason": "clean verify: 7/7 tests passed, oracle 4/4, no skips, manifest ok",
+  "report": "/home/sprite/renat-home/runs/7078a256-ee8b-4e70-964e-e727533b2470/evidence/report.json"
+}
+{
+  "run_id": "7078a256-ee8b-4e70-964e-e727533b2470",
+  "remote_exit": 0,
+  "broker_log": "/workspace/renat/renat-home/broker-1795813380.jsonl",
+  "evidence_copy": "/workspace/renat/renat-home/agent-sprite/runs/7078a256-ee8b-4e70-964e-e727533b2470",
+  "pulled": true
+}

@@ -1,0 +1,7 @@
+[
+  {
+    "call": 1,
+    "kind": "propose",
+    "response_excerpt": "{\n  \"action\": \"propose\",\n  \"diagnosis\": [\n    {\n      \"claim\": \"The default unit 'farenheit' in config.py is misspelled. It should be 'fahrenheit'.\",\n      \"evidence_ids\": [\"ev-0013\", \"ev-0018\", \"ev-0021\"]\n    }\n  ],\n  \"edits\": [\n    {\n      \"path\": \"src/weathercli/config.py\",\n      \"old_text\": \"DEFAULT_UNIT = \\\"farenheit\\\"\",\n      \"new_text\": \"DEFAULT_UNIT = \\\"fahrenheit\\\"\"\n    }\n  ],\n  \"check_profile\": \"python-pytest\",\n  \"risks\": [\"The change affects the default unit configuration.\"]\n}"
+  }
+]

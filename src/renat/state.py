@@ -150,6 +150,21 @@ class Store:
     def release_lock(self, run_id: str, name: str = "active-run") -> None:
         self.db.execute("DELETE FROM locks WHERE name=? AND run_id=?", (name, run_id))
 
+    def reconcile_stale(self, alive=lambda run_id: False) -> list[str]:
+        """Startup reconcile (audit m): a run left non-terminal by a crashed controller whose process is gone
+        is marked BLOCKED_INFRA and its lock released. Worker-side cleanup is reported, not assumed."""
+        fixed = []
+        for r in self.runs():
+            rid = r["run_id"]
+            if r["status"] not in TERMINAL and not alive(rid):
+                self.db.execute("UPDATE runs SET status=? WHERE run_id=?", ("BLOCKED_INFRA", rid))
+                self.event(rid, None, "RECONCILED", {"msg": f"controller gone while {r['status']}; marked "
+                           "BLOCKED_INFRA on startup reconcile", "from": r["status"],
+                           "unresolved_intents": [i for i in self.unresolved_intents() if i["run_id"] == rid]})
+                self.release_lock(rid)
+                fixed.append(rid)
+        return fixed
+
     def lock_holder(self, name: str = "active-run") -> str | None:
         row = self.db.execute("SELECT run_id FROM locks WHERE name=?", (name,)).fetchone()
         return row[0] if row else None

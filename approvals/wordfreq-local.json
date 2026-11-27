@@ -1,0 +1,26 @@
+{
+  "repo": "local/renat-demo-wordfreq",
+  "source_url": "renat-home/fixtures/renat-demo-wordfreq",
+  "commit_sha": "1169a7ca43b1096bbf6a5c31045f5fbabb3a57f5",
+  "connector": {
+    "mode": "none"
+  },
+  "editable_globs": [
+    "src/wordfreq/*.py"
+  ],
+  "readable_globs": [
+    "src/wordfreq/*.py",
+    "tests/*.py",
+    "README.md",
+    "pyproject.toml"
+  ],
+  "check_profile": "python-pytest",
+  "oracle": "oracles/renat-demo-wordfreq.json",
+  "model_provider": "ollama",
+  "allow_local_source": true,
+  "expires_at": "2026-11-30T08:00:00Z",
+  "approved_by": "operator (local dev run of the seeded fixture; no GitHub, no Sprite)",
+  "seeded_fixture": true,
+  "notes": "Audit M4: seeded fixture #2, never seen by RENAT before this run. It is not published (creating a public repo was not approved), so it is local-source only, with no connector discovery. Run `renat fixture --name renat-demo-wordfreq` first. Defects: three, of types different from fixture #1.",
+  "model": "renat-coder-14b"
+}

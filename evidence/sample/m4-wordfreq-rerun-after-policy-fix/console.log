@@ -1,0 +1,36 @@
+[CONNECTOR] connector not used: local seeded fixture (dev mode; not connector evidence)
+== APPROVED approval manifest by operator (local dev run of the seeded fixture; no GitHub, no Sprite)
+== SOURCE_PINNED HEAD == 1169a7ca43b1096bbf6a5c31045f5fbabb3a57f5
+== BASELINE_RUNNING 
+[CHECKS] baseline-1: pytest exit=1 tests=6 failed=4 errors=0 skipped=0; oracle 1/4
+[CHECKS] baseline-2: pytest exit=1 tests=6 failed=4 errors=0 skipped=0; oracle 1/4
+== BASELINE_FAILED reproducible baseline failure observed twice
+[CHECKPOINT] checkpoint unavailable -> labelled worktree-reset fallback: local executor has no checkpoints; use labelled WORKTREE_RESET fallback
+== PLAN_READY 
+== REPAIRING 
+[PATCH] attempt 1: 1 file(s) changed, sha256 9924c5086169
+[CHECKS] attempt-1: pytest exit=1 tests=6 failed=2 errors=0 skipped=0; oracle 1/4
+[PROGRESS] attempt 1 improved controller metrics (4, 1, -2); kept as base for next plan (still unverified)
+== ROLLBACK checks failed
+[ROLLBACK] WORKTREE_RESET_FALLBACK: sentinel absent=True, baseline manifest restored=True
+== PLAN_READY 
+[POLICY_REJECTED] attempt 2 call 1: proposal rejected (not executed): old_text not found in src/wordfreq/count.py
+== REPAIRING 
+[PATCH] attempt 2: 1 file(s) changed, sha256 935e9940324b
+[CHECKS] attempt-2: pytest exit=1 tests=6 failed=1 errors=0 skipped=0; oracle 3/4
+[PROGRESS] attempt 2 improved controller metrics (5, 3, -1); kept as base for next plan (still unverified)
+== ROLLBACK checks failed
+[ROLLBACK] WORKTREE_RESET_FALLBACK: sentinel absent=True, baseline manifest restored=True
+== PLAN_READY 
+== REPAIRING 
+[PATCH] attempt 3: 2 file(s) changed, sha256 ddf01c2f01af
+[CHECKS] attempt-3: pytest exit=2 tests=1 failed=0 errors=1 skipped=0; oracle 0/4
+== ROLLBACK checks failed
+[ROLLBACK] WORKTREE_RESET_FALLBACK: sentinel absent=True, baseline manifest restored=True
+== NOT_RECOVERED no verified fix within 3 attempts
+{
+  "run_id": "3c97d7db-cf11-4de1-a85c-473cdab688a4",
+  "outcome": "NOT_RECOVERED",
+  "reason": "no verified fix within 3 attempts",
+  "report": "/workspace/renat/renat-home/runs/3c97d7db-cf11-4de1-a85c-473cdab688a4/evidence/report.json"
+}

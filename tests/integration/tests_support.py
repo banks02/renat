@@ -4,7 +4,7 @@ from pathlib import Path
 
 from renat.model_adapter import BudgetExhausted
 
-FIXTURE = Path("/workspace/renat-fixtures/renat-demo-weather")
+from renat.fixture import BUNDLED as FIXTURE  # noqa: E402  (bundled copy; see renat.fixture.materialize)
 
 IMPORT_FIX = {"path": "src/weathercli/summary.py",
               "old_text": "from weathercli.units import celsius_to_fahrenheit, convert",

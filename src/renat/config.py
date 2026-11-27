@@ -40,7 +40,9 @@ class Settings:
         "RENAT_GITHUB_GATEWAY", "https://api.sprites.dev/v1/gateway/github"))
     wheelhouse: Path = field(default_factory=lambda: PROJECT_ROOT / "wheelhouse")
     wheelhouse_lock: Path = field(default_factory=lambda: PROJECT_ROOT / "wheelhouse.lock")
-    budget: Budget = field(default_factory=Budget)
+    # Disclosed override: RENAT_RUN_WALL_CLOCK_S (recorded in the run's budget record) for slow in-Sprite CPU models.
+    budget: Budget = field(default_factory=lambda: Budget(
+        run_wall_clock_s=int(os.environ.get("RENAT_RUN_WALL_CLOCK_S") or 30 * 60)))
 
     @property
     def db_path(self) -> Path:

@@ -1,0 +1,34 @@
+[
+  {
+    "category": "repo-metadata",
+    "mode": "gateway",
+    "ms": 338,
+    "route": "/repos/{owner}/{repo}",
+    "status": 200,
+    "ts": "2026-11-28T08:22:48Z"
+  },
+  {
+    "category": "commit",
+    "mode": "gateway",
+    "ms": 463,
+    "route": "/repos/{owner}/{repo}/commits/1172a8c553fda17806398aed82b22813e75e3ca0",
+    "status": 200,
+    "ts": "2026-11-28T08:22:48Z"
+  },
+  {
+    "category": "commit",
+    "mode": "gateway",
+    "ms": 333,
+    "route": "/repos/{owner}/{repo}/commits/1172a8c553fda17806398aed82b22813e75e3ca0",
+    "status": 200,
+    "ts": "2026-11-28T08:22:49Z"
+  },
+  {
+    "category": "tree",
+    "mode": "gateway",
+    "ms": 341,
+    "route": "/repos/{owner}/{repo}/git/trees",
+    "status": 200,
+    "ts": "2026-11-28T08:22:49Z"
+  }
+]

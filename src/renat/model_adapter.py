@@ -50,8 +50,10 @@ class _Base:
 class OllamaAdapter(_Base):
     provider = "ollama"
 
-    def __init__(self, model: str, url: str, max_calls: int, timeout: int = 900):
-        super().__init__(model, max_calls, timeout)
+    def __init__(self, model: str, url: str, max_calls: int, timeout: int | None = None):
+        # Disclosed overrides for slow in-Sprite CPU inference: RENAT_MODEL_TIMEOUT_S, RENAT_OLLAMA_NUM_CTX.
+        super().__init__(model, max_calls, timeout or int(os.environ.get("RENAT_MODEL_TIMEOUT_S") or 900))
+        self.num_ctx = int(os.environ.get("RENAT_OLLAMA_NUM_CTX") or 8192)
         self.url = url.rstrip("/")
 
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
@@ -59,11 +61,14 @@ class OllamaAdapter(_Base):
         t0 = time.monotonic()
         data = self._post(f"{self.url}/api/chat", {
             "model": self.model, "stream": False, "format": "json",
-            "options": {"temperature": temperature, "num_ctx": 8192},
+            "options": {"temperature": temperature, "num_ctx": self.num_ctx},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}, {})
         self.usage.append({"call": self.calls, "ms": int((time.monotonic() - t0) * 1000),
                            "prompt_tokens": data.get("prompt_eval_count"),
-                           "completion_tokens": data.get("eval_count")})
+                           "completion_tokens": data.get("eval_count"), "num_ctx": self.num_ctx,
+                           "load_ms": int((data.get("load_duration") or 0) / 1e6),
+                           "prompt_eval_ms": int((data.get("prompt_eval_duration") or 0) / 1e6),
+                           "eval_ms": int((data.get("eval_duration") or 0) / 1e6)})
         content = (data.get("message") or {}).get("content")
         if not isinstance(content, str):
             raise ModelError("ollama response missing message content")

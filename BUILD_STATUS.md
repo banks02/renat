@@ -284,3 +284,18 @@ Cost policy from the user: smallest config, no paid add-ons, no Fly apps/Postgre
   - token patterns → only false positives (pattern text in `evidence.py` and in this log);
   - the owner org slug in run-4 evidence → redacted; RENAT_BUILD_SPEC.md still git-ignored.
   Fixture repo not modified (`main` still `1172a8c5`). Sprites left idle (warm).
+- 15:18 WAT Pushed to https://github.com/banks02/renat → main `5f1c90fb9ad22cf2cb83453e0aa2897adfbfad42` (fast-forward from `1f3e74c`; public, page 200, README shows run 87bdf406). This line is committed locally only.
+
+## Session 5: demo video (2026-11-27, WAT)
+- 16:02 First take aborted by me (the script's `tee` would have broken the evidence step). Run `9e5dae4e` was killed during the baseline, before any checkpoint or patch.
+  Its stale run lock was released, and it was marked CANCELLED by a manual state reconcile (`Store.transition` + `release_lock`).
+- **Recovery run 5 (live on camera): REVIVED** (run `3c305f76-b92d-435a-baaa-16670d92b6fd`, 694.4 s). Same HYBRID + connector setup as run 4.
+  - Discovery via the connector (200). Connector phase ok; clone tree == connector tree.
+  - Baseline ×2 on the worker: exit 2, oracle 0/4. Checkpoint `v23` took 22,848 ms (slower than earlier runs; real).
+  - Attempt 1: 5/7, oracle 3/4 → real `sprite restore` rollback 8,108 ms. Attempt 2 → 7/7, oracle 4/4.
+  - Clean verify: 7/7, 0 skipped, oracle 4/4, network denied-netns. `git ls-remote` refs identical before and after.
+  - Model calls 199 s and 145 s (build-box CPU). Patch sha `8b6ff00a…` (the same as every REVIVED run).
+- Demo video: `/workspace/renat-demo/renat-demo.mp4`, 1280x720 H.264, 119 s. It is not committed to the repo (binary; the user decides where to upload it).
+  - Made from the raw asciinema recording of that live session (`live.cast`), plus 2 dashboard screenshots of the same run.
+  - 9 idle waits (744 s → 105 s) are labelled "▶▶ FAST-FORWARD Nx · waiting S s real time", with a real-elapsed clock and a permanent "model: build box (HYBRID)" tag.
+  - Provenance: `/workspace/renat-demo/PROVENANCE.md`. Nothing in the output was edited.

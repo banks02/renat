@@ -29,6 +29,9 @@ commit, proves the failure twice, and then attempts a bounded repair. The only v
 controller measures itself.
 
 ## One-minute walkthrough
+
+[Hacksgiving post on X](https://x.com/banks_crypt/status/2126677868763857373) · [Recorded run report](evidence/sample/insprite-run-video-v2/report.md)
+
 1. **Graveyard**: `renat discover --allow owner/repo` reads only the repositories you approved, through the connector, and ranks them with a breakdown of reasons. Unknowns stay unknown.
 2. **Approve**: a saved approval manifest (`approvals/*.json`) fixes the repo, the exact SHA, the editable paths, the check profile, the hidden oracle, the model and an expiry date.
 3. **Baseline**: the source is cloned at the SHA, scanned (no symlinks, submodules, LFS or secrets) and run twice on the worker with the network denied. A failure has to reproduce to count.

@@ -135,8 +135,7 @@ verdict logic, and they are not counted as evidence of model repair.
 ## Known limitations
 - The connector supplies metadata, the commit and the git tree. Source files come from a public HTTPS clone, checked against that tree (spec: P0 is public repos only).
 - The worker is kept away from the connector by its deny-all network policy. The connector's own name-prefix policy is a second layer, configured but not tested separately.
-- The verified recovery used the HYBRID setup (model outside the Sprite). An all-Sprite recovery needs a model that fits in 8 GB and succeeds, or more Sprite memory.
-- Run times are slow on CPU (8–15 min per run).
+- The verified all-in-Sprite runs used the 14B IQ3_XS model on an 8 GB CPU Sprite. The two recorded runs took about 16 and 21 minutes.
 - P0 supports one small Python project with pytest. There is no private-repo mode.
 - Passing checks show that the checked behaviour works. They say nothing about security or production readiness.
 

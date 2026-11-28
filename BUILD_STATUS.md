@@ -121,7 +121,7 @@ PYTHONPATH=src .venv/bin/python -m weathercli summary nope.csv # error: file not
 Bug found and fixed: SQLite connection shared across server threads.
 
 ## Open items needing the user (as of 2026-11-27 22:30 WAT)
-1. **Push approval.** All audit fixes are committed locally on `main` only. The public repo has not been updated since `278d9fb`.
+1. **Audit fixes published.** Commit `781ab72` is on the public `main` branch.
 2. ~~Video~~: re-recorded on Nov 28 from all-in-Sprite run `3d51ea2c` (`renat-demo-v2.mp4`).
 3. **Post and submission.** The draft post and form text are in `docs/submission.md`. Posting and submitting are owner actions.
 4. **Optional paid speed-ups (NOT used):** a Sprite memory raise for a Q4 model, at an estimated ~$0.25–0.30 per run; or an OpenRouter model via the Sprites connector. Both are off by default and need explicit approval.
